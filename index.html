@@ -137,7 +137,16 @@
   /* ── hero ───────────────────────────────── */
   .hero{padding:clamp(26px,4vw,54px) 0 clamp(44px,6vw,88px)}
   .hero-grid{display:grid;grid-template-columns:1fr;gap:34px;align-items:center}
-  .hero h1{margin-bottom:20px}
+  .hero h1{margin-bottom:16px}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+  .hero-chips li{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:7px 13px;border-radius:999px;
+    background:var(--blue-soft);color:var(--blue-2);
+    border:1px solid #D6E9F6;
+    font-size:13px;font-weight:600;letter-spacing:-0.01em;white-space:nowrap;
+  }
+  .hero-chips li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--blue)}
   .hero .lead{max-width:460px}
   .hero-area{
     display:flex;align-items:flex-start;gap:8px;
@@ -294,52 +303,53 @@
   }
   .equip-fig figcaption b{color:#E6ECF4;font-weight:600}
 
-  /* ── videos ─────────────────────────────── */
-  .vrow{
-    display:flex;gap:16px;margin-top:38px;
-    overflow-x:auto;scroll-snap-type:x mandatory;
-    padding-bottom:6px;
-    -webkit-overflow-scrolling:touch;
-  }
-  .vrow::-webkit-scrollbar{display:none}
-  .vcard{flex:0 0 62%;max-width:230px;scroll-snap-align:start;min-width:0}
-  .vframe{
-    position:relative;aspect-ratio:9/16;border-radius:14px;overflow:hidden;
-    background:
-      radial-gradient(120% 80% at 50% 0%,#25313F 0%,#161E29 55%,#111823 100%);
-    border:1px solid #202B38;
-    display:flex;align-items:center;justify-content:center;
-  }
-  .vframe::after{
-    content:"";position:absolute;inset:0;pointer-events:none;
-    background:repeating-linear-gradient(180deg,rgba(255,255,255,.028) 0 1px,transparent 1px 4px);
-  }
-  .vplay{
-    width:44px;height:44px;border-radius:50%;
-    border:1.5px solid rgba(255,255,255,.32);
-    display:flex;align-items:center;justify-content:center;
-  }
-  .vplay svg{width:14px;height:14px;fill:rgba(255,255,255,.55);margin-left:2px}
-  .vstate{
-    position:absolute;left:0;right:0;bottom:0;padding:10px 12px;
-    font-size:11px;font-weight:600;letter-spacing:.02em;color:#93A2B6;
-    background:linear-gradient(180deg,rgba(17,24,35,0),rgba(17,24,35,.92) 62%);
-    text-align:left;
-  }
-  .vtop{
-    position:absolute;top:11px;left:12px;right:12px;
-    display:flex;justify-content:space-between;align-items:center;
-    font-size:10.5px;font-weight:600;color:#7E8DA1;letter-spacing:.04em;
-  }
-  .vcard h3{margin:13px 0 5px;font-size:14.5px}
-  .vcard p{font-size:12.5px;line-height:1.6;color:var(--ink-3)}
-  @media(min-width:700px){
-    .vrow{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;overflow:visible;margin-top:40px;max-width:960px}
-    .vcard{flex:none;max-width:none}
-  }
+  /* ── result (before / after) ───────────── */
+  .ba-grid{margin-top:34px;display:grid;gap:14px}
+  .ba-side{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   @media(min-width:860px){
-    .vrow{gap:26px;margin-top:48px}
+    .ba-grid{grid-template-columns:1.04fr .96fr;gap:26px;margin-top:44px;align-items:stretch}
+    .ba-side{gap:20px;height:100%}
+    .ba-side .ba-fig{display:flex;flex-direction:column}
+    .ba-side .ba-frame{flex:1;min-height:0}
+    .ba-side .ba-frame img{height:100%;aspect-ratio:auto}
+    .ba-side .ba-cap{flex:0 0 auto}
   }
+  .ba-fig{min-width:0}
+  .ba-btn{
+    display:block;width:100%;padding:0;border:0;background:none;
+    font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .ba-btn:focus-visible{outline:none}
+  .ba-frame{
+    display:block;position:relative;border-radius:14px;overflow:hidden;
+    background:#EDEFF2;border:1px solid var(--line);
+  }
+  .ba-btn .ba-frame{
+    box-shadow:0 1px 2px rgba(16,24,40,.04),0 14px 30px -22px rgba(16,24,40,.28);
+    transition:transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+  }
+  .ba-btn:hover .ba-frame{border-color:#CBD3DD;transform:translateY(-3px);box-shadow:0 1px 2px rgba(16,24,40,.05),0 20px 36px -22px rgba(16,24,40,.34)}
+  .ba-btn:active .ba-frame{transform:scale(.99)}
+  .ba-btn:focus-visible .ba-frame{outline:2px solid var(--blue);outline-offset:3px}
+  .ba-fig img{width:100%;height:auto;display:block}
+  .ba-main .ba-frame img{aspect-ratio:1/1;object-fit:cover}
+  .ba-side .ba-frame img{aspect-ratio:4/5;object-fit:cover}
+  .ba-side .ba-frame img.pos-up{object-position:center 30%}
+  .ba-zoom{
+    position:absolute;top:12px;right:12px;
+    width:36px;height:36px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(255,255,255,0.94);border:1px solid rgba(15,23,42,.08);
+    box-shadow:0 4px 12px -6px rgba(15,23,42,.28);
+    transition:transform .2s ease;
+  }
+  .ba-zoom svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .ba-btn:hover .ba-zoom{transform:scale(1.06)}
+  .ba-cap{margin-top:12px;padding:0 2px;font-size:13px;line-height:1.6;color:var(--ink-2);word-break:keep-all}
+  .ba-cap b{color:var(--ink);font-weight:600}
+  .ba-more{color:var(--blue-2);font-weight:600;white-space:nowrap}
+  .ba-side .ba-cap{font-size:12.5px}
+  @media(min-width:860px){ .ba-side .ba-cap{font-size:13px} }
 
   /* ── price ──────────────────────────────── */
   .price-wrap{margin-top:34px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
@@ -396,8 +406,126 @@
     .principle{padding:30px 0 34px}
   }
 
+  /* ── guide (card news) ──────────────────── */
+  .guide-row{
+    display:flex;gap:14px;
+    margin:34px -20px 0;padding:2px 20px 10px;
+    overflow-x:auto;scroll-snap-type:x mandatory;
+    scroll-padding:0 20px;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  .guide-row::-webkit-scrollbar{display:none}
+  .gcard{flex:0 0 min(68vw,252px);min-width:0;scroll-snap-align:start}
+  @media(min-width:768px){
+    .guide-row{
+      display:grid;grid-template-columns:repeat(4,1fr);gap:22px 18px;
+      margin:44px 0 0;padding:0;overflow:visible;
+    }
+    .gcard{flex:none}
+  }
+  @media(min-width:900px){ .guide-row{gap:28px 24px} }
+  .gbtn{
+    display:block;width:100%;padding:0;border:0;background:none;
+    font:inherit;color:inherit;text-align:left;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .gframe{
+    display:block;position:relative;border-radius:14px;overflow:hidden;
+    background:#F1F3F5;border:1px solid var(--line);
+    box-shadow:0 1px 2px rgba(16,24,40,.04),0 14px 30px -22px rgba(16,24,40,.28);
+    transition:transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+  }
+  .gframe img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;transition:transform .5s cubic-bezier(.22,.61,.36,1)}
+  .gbtn:hover .gframe{border-color:#CBD3DD;transform:translateY(-3px);box-shadow:0 1px 2px rgba(16,24,40,.05),0 20px 36px -22px rgba(16,24,40,.34)}
+  .gbtn:hover .gframe img{transform:scale(1.025)}
+  .gbtn:active .gframe{transform:scale(.985)}
+  .gbtn:focus-visible{outline:none}
+  .gbtn:focus-visible .gframe{outline:2px solid var(--blue);outline-offset:3px}
+  .gmeta{display:flex;align-items:baseline;gap:8px;margin-top:12px;padding:0 2px}
+  .gno{flex:0 0 auto;font-size:11.5px;font-weight:700;color:var(--blue);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+  .gt{font-size:14px;font-weight:600;letter-spacing:-0.02em;line-height:1.45;color:var(--ink);word-break:keep-all}
+  .guide-hint{margin-top:18px;font-size:12.5px;color:var(--ink-3);font-weight:500;line-height:1.6}
+  .guide-hint svg{display:none;width:15px;height:15px;flex:0 0 auto;fill:none;stroke:var(--ink-3);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .hint-m{display:none}
+  @media(max-width:767px){
+    .guide-hint{display:flex;align-items:center;gap:7px}
+    .guide-hint svg{display:block}
+    .hint-m{display:inline}
+  }
+
+  /* ── lightbox ───────────────────────────── */
+  html.lb-open, html.lb-open body{overflow:hidden}
+  .lb{
+    position:fixed;inset:0;z-index:120;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+    padding:calc(58px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
+    background:rgba(9,14,24,0.9);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    opacity:0;transition:opacity .22s ease;
+  }
+  .lb[hidden]{display:none}
+  .lb.open{opacity:1}
+  .lb-close{
+    position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;
+    width:44px;height:44px;border-radius:50%;
+    border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+  }
+  .lb-close:hover{background:rgba(255,255,255,.16)}
+  .lb-close svg,.lb-nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .lb-img{
+    display:block;width:auto;height:auto;
+    max-width:min(92vw,660px);max-height:calc(100vh - 210px);max-height:calc(100dvh - 210px);
+    border-radius:14px;background:#F1F3F5;
+    box-shadow:0 24px 60px -20px rgba(0,0,0,.6);
+    touch-action:pan-y;
+  }
+  .lb-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    width:min(92vw,660px);
+  }
+  .lb-nav{
+    width:44px;height:44px;flex:0 0 auto;border-radius:50%;
+    border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+  }
+  .lb-nav:hover{background:rgba(255,255,255,.16)}
+  .lb-nav:active,.lb-close:active{transform:scale(.94)}
+  .lb-meta{flex:1;min-width:0;text-align:center;color:#fff}
+  .lb-count{display:block;font-size:12px;font-weight:600;color:#5EB8E8;letter-spacing:.04em;font-variant-numeric:tabular-nums;margin-bottom:3px}
+  .lb-title{display:block;font-size:14.5px;font-weight:600;letter-spacing:-0.01em;line-height:1.4;color:#EEF2F7;word-break:keep-all}
+  .lb-close:focus-visible,.lb-nav:focus-visible{outline:2px solid #5EB8E8;outline-offset:2px}
+  @media(prefers-reduced-motion:reduce){
+    .lb{transition:none}
+    .gframe,.gframe img,.gbtn:hover .gframe,.gbtn:hover .gframe img{transition:none;transform:none}
+  }
+
   /* ── contact ────────────────────────────── */
   .contact{padding:clamp(56px,7.5vw,116px) 0 calc(clamp(40px,5vw,64px) + env(safe-area-inset-bottom))}
+  @media(min-width:860px){ .contact{padding-bottom:128px} }
+
+  /* ── desktop floating consult ───────────── */
+  .float-cta{display:none}
+  @media(min-width:860px){
+    .float-cta{
+      position:fixed;right:22px;bottom:22px;z-index:55;
+      display:flex;flex-direction:column;gap:8px;width:208px;
+    }
+    .float-btn{
+      display:flex;align-items:center;justify-content:center;gap:8px;
+      height:48px;padding:0 14px;border-radius:12px;
+      font-size:14px;font-weight:600;letter-spacing:-0.02em;
+      box-shadow:0 10px 26px -12px rgba(15,23,42,.35);
+      transition:transform .18s ease, background .2s ease, border-color .2s ease;
+    }
+    .float-btn:active{transform:scale(.98)}
+    .float-btn svg{width:17px;height:17px;flex:0 0 auto;fill:currentColor}
+    .float-btn--kakao{background:var(--ink);color:#fff}
+    .float-btn--kakao:hover{background:#1B2740}
+    .float-btn--call{background:#fff;color:var(--ink);border:1px solid var(--line)}
+    .float-btn--call:hover{border-color:#C7CED8}
+  }
   .contact h2{margin-bottom:16px}
   .contact-actions{margin-top:34px;display:grid;gap:10px}
   @media(min-width:860px){ .contact-actions{max-width:560px} }
@@ -462,10 +590,11 @@
       <span class="brand-name">온수좋은날</span>
     </a>
     <nav class="head-nav" aria-label="주요 섹션">
-      <a href="#who">방문하는 사람</a>
+      <a href="#result">시공 전후</a>
+      <a href="#price">단가표</a>
       <a href="#process">작업 과정</a>
       <a href="#equipment">장비·부속</a>
-      <a href="#price">단가표</a>
+      <a href="#guide">가이드</a>
     </nav>
     <a class="head-cta" href="#contact">문의하기</a>
   </div>
@@ -480,6 +609,11 @@
         <div class="hero-copy rv">
           <span class="eyebrow">수도배관 · 난방배관 세척 · 수도권</span>
           <h1>물은 맑게.<br>과정은 투명하게.</h1>
+          <ul class="hero-chips" aria-label="세척 항목">
+            <li>수도배관 세척</li>
+            <li>난방배관 세척</li>
+            <li>한 번 방문에 함께 세척</li>
+          </ul>
           <p class="lead">수도 위생 · 특수장비 사용 · 직영팀 직접 시공</p>
           <p class="hero-area">인천 · 시흥 · 안산 · 광명 · 안양 · 수도권 전 지역</p>
           <div class="hero-actions">
@@ -497,6 +631,72 @@
         <div><b>2~3 bar</b>배관에 맞춘 적정압</div>
         <div><b>친환경 케어</b>물과 에어만으로 세척</div>
       </div>
+    </div>
+  </section>
+
+  <!-- RESULT: before / after -->
+  <section class="section section--soft" id="result">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <span class="eyebrow">세척 전 · 후</span>
+        <h2>녹물에서 맑은 물까지,<br>나온 물로 보여드립니다.</h2>
+        <p class="lead">배관 안은 눈에 보이지 않습니다. 세척하며 배출통에 받아낸 물과, 세척 후 달라진 배관 상태를 사진 그대로 보여드립니다.</p>
+      </div>
+      <div class="ba-grid rv">
+        <figure class="ba-fig ba-main">
+          <button class="ba-btn" type="button" data-src="assets/ba-pipe.webp" data-title="세척 전·후 배관 속 비교" data-alt="세척 전·후 배관 속 비교 카드뉴스 — 눈엔 맑아 보여도 10년 된 배관 속은 다릅니다">
+            <span class="ba-frame">
+              <img src="assets/ba-pipe.webp" width="900" height="900" loading="lazy" alt="세척 전·후 배관 속 비교 카드뉴스 — 눈엔 맑아 보여도 10년 된 배관 속은 다릅니다">
+              <span class="ba-zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5M10.5 8v5M8 10.5h5"/></svg></span>
+            </span>
+          </button>
+          <figcaption class="ba-cap"><b>세척 전 → 세척 후</b> 배관 안쪽에 쌓인 녹·스케일이 물과 공기(2~3bar)의 순환으로 빠져나갑니다. <span class="ba-more">눌러서 크게 보기</span></figcaption>
+        </figure>
+        <div class="ba-side">
+          <figure class="ba-fig">
+            <span class="ba-frame"><img class="pos-up" src="assets/rust-water.jpg" loading="lazy" alt="수도 배관 세척 중 배출통에 받아진 녹물과 슬러지"></span>
+            <figcaption class="ba-cap"><b>세척 중 · 녹물 배출</b> 배출통에 받아낸 물을 그대로 보여드립니다.</figcaption>
+          </figure>
+          <figure class="ba-fig">
+            <span class="ba-frame"><img src="assets/bathroom.jpg" loading="lazy" alt="세척을 마치고 정리한 욕실 바닥과 배출통"></span>
+            <figcaption class="ba-cap"><b>세척 후 · 마무리</b> 맑은 물이 나오는 것까지 확인하고, 작업한 자리를 원래대로 정리합니다.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICE -->
+  <section class="section" id="price">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <span class="eyebrow">추가금 없는 정찰제</span>
+        <h2>안내한 금액에서<br>달라지지 않습니다.</h2>
+        <p class="lead">면적과 작업 범위만으로 정해지는 금액입니다. 현장에서 다시 계산하거나, 작업 중에 금액을 더하지 않습니다.</p>
+      </div>
+      <div class="price-wrap rv">
+        <table class="ptable">
+          <caption class="sr-only">면적별 정찰제 단가표</caption>
+          <thead>
+            <tr>
+              <th scope="col">면적</th>
+              <th scope="col">단독<small>수도 또는 난방</small></th>
+              <th scope="col" class="col-accent">함께<small>수도 + 난방</small></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">35평 이하</th><td><span class="n">15</span><span class="u">만 원</span></td><td class="col-accent"><span class="n">20</span><span class="u">만 원</span></td></tr>
+            <tr><th scope="row">36~40평</th><td><span class="n">20</span><span class="u">만 원</span></td><td class="col-accent"><span class="n">25</span><span class="u">만 원</span></td></tr>
+            <tr><th scope="row">41~50평</th><td><span class="n">25</span><span class="u">만 원</span></td><td class="col-accent"><span class="n">30</span><span class="u">만 원</span></td></tr>
+            <tr><th scope="row">50평대</th><td><span class="n">30</span><span class="u">만 원</span></td><td class="col-accent"><span class="n">35</span><span class="u">만 원</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="price-notes rv">
+        <li>단독은 수도배관 또는 난방배관 중 한 가지만 세척하는 경우입니다.</li>
+        <li>함께는 수도배관과 난방배관을 같은 방문에 함께 세척하는 경우입니다.</li>
+        <li>50평을 넘는 면적은 현장 상태를 확인한 뒤 금액을 안내드립니다.</li>
+      </ul>
     </div>
   </section>
 
@@ -628,77 +828,6 @@
     </div>
   </section>
 
-  <!-- FIELD GALLERY -->
-  <section class="section section--soft" id="videos">
-    <div class="wrap">
-      <div class="sec-head rv">
-        <span class="eyebrow">실제 시공 현장</span>
-        <h2>말보다 현장으로<br>보여드립니다.</h2>
-        <p class="lead">수도·난방배관 세척 현장에서 직접 촬영한 사진입니다. 배관 연결부터 배출수 확인, 마무리 정리까지 투명하게 진행합니다.</p>
-      </div>
-      <div class="steps rv">
-        <article class="step">
-          <div class="step-media">
-            <img src="assets/rust-water.jpg" alt="수도 배관 세척 중 배출되는 녹물과 슬러지">
-            <span class="step-no">01</span>
-          </div>
-          <h3>수도 배관 녹물 배출</h3>
-          <p>세척하며 배출되는 물을 배출통에 그대로 받아 고객님께 보여드립니다.</p>
-        </article>
-        <article class="step">
-          <div class="step-media">
-            <img src="assets/fittings.jpg" alt="배관 재질별 전용 피팅 부속함">
-            <span class="step-no">02</span>
-          </div>
-          <h3>배관 재질별 전용 피팅</h3>
-          <p>PB·엑셀(XL)·주름관 등 현장 배관에 맞는 전용 부속으로 안전하게 연결합니다.</p>
-        </article>
-        <article class="step">
-          <div class="step-media">
-            <img class="pos-low" src="assets/bathroom.jpg" alt="세척 완료 후 깨끗하게 정리된 욕실 현장">
-            <span class="step-no">03</span>
-          </div>
-          <h3>맑은 물 확인 및 깔끔한 마무리</h3>
-          <p>맑은 물이 나오는 것을 확인한 뒤, 작업 주변을 원래대로 정리하고 나옵니다.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- PRICE -->
-  <section class="section" id="price">
-    <div class="wrap">
-      <div class="sec-head rv">
-        <span class="eyebrow">추가금 없는 정찰제</span>
-        <h2>안내한 금액에서<br>달라지지 않습니다.</h2>
-        <p class="lead">면적과 작업 범위만으로 정해지는 금액입니다. 현장에서 다시 계산하거나, 작업 중에 금액을 더하지 않습니다.</p>
-      </div>
-      <div class="price-wrap rv">
-        <table class="ptable">
-          <caption class="sr-only">면적별 정찰제 단가표</caption>
-          <thead>
-            <tr>
-              <th scope="col">면적</th>
-              <th scope="col">단독<small>수도 또는 난방</small></th>
-              <th scope="col" class="col-accent">함께<small>수도 + 난방</small></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><th scope="row">35평 이하</th><td><span class="n">15</span><span class="u">만 원</span></td><td class="col-accent"><span class="n">20</span><span class="u">만 원</span></td></tr>
-            <tr><th scope="row">36~40평</th><td><span class="n">20</span><span class="u">만 원</span></td><td class="col-accent"><span class="n">25</span><span class="u">만 원</span></td></tr>
-            <tr><th scope="row">41~50평</th><td><span class="n">25</span><span class="u">만 원</span></td><td class="col-accent"><span class="n">30</span><span class="u">만 원</span></td></tr>
-            <tr><th scope="row">50평대</th><td><span class="n">30</span><span class="u">만 원</span></td><td class="col-accent"><span class="n">35</span><span class="u">만 원</span></td></tr>
-          </tbody>
-        </table>
-      </div>
-      <ul class="price-notes rv">
-        <li>단독은 수도배관 또는 난방배관 중 한 가지만 세척하는 경우입니다.</li>
-        <li>함께는 수도배관과 난방배관을 같은 방문에 함께 세척하는 경우입니다.</li>
-        <li>50평을 넘는 면적은 현장 상태를 확인한 뒤 금액을 안내드립니다.</li>
-      </ul>
-    </div>
-  </section>
-
   <!-- PRINCIPLES -->
   <section class="section section--soft" id="principles">
     <div class="wrap">
@@ -725,6 +854,92 @@
       </div>
     </div>
   </section>
+
+  <!-- GUIDE (card news) -->
+  <section class="section" id="guide">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <span class="eyebrow">한눈에 보는 온수좋은날 가이드</span>
+        <h2>운영 철칙부터 사후 관리까지,<br>카드로 한 장씩.</h2>
+        <p class="lead">지금까지 만든 카드뉴스 가운데 핵심 8장만 모았습니다. 카드를 누르면 크게 보실 수 있습니다.</p>
+      </div>
+      <ul class="guide-row rv" aria-label="온수좋은날 가이드 카드뉴스 8장">
+        <!-- 각 카드의 이미지는 mini-apps/onsu-blog/images/v2-*.png 원본을 900px WebP로 압축해 assets/guide-0*.webp 로 저장 -->
+        <li class="gcard">
+          <button class="gbtn" type="button" data-src="assets/guide-01.webp" data-title="운영 철칙 세 가지" data-alt="운영 철칙 세 가지 카드뉴스 — 정찰제 운영, 직영팀 시공, 특수장비 사용">
+            <span class="gframe"><img src="assets/guide-01.webp" width="900" height="900" loading="lazy" alt="운영 철칙 세 가지 카드뉴스 — 정찰제 운영, 직영팀 시공, 특수장비 사용"></span>
+            <span class="gmeta"><span class="gno">01</span><span class="gt">운영 철칙 세 가지</span></span>
+          </button>
+        </li>
+        <li class="gcard">
+          <button class="gbtn" type="button" data-src="assets/guide-02.webp" data-title="수도 배관, 이럴 때 점검해 보세요" data-alt="우리 집 수도 배관 점검 신호 카드뉴스 — 첫 물 변색, 필터 변색, 수압 저하, 냄새·이물질">
+            <span class="gframe"><img src="assets/guide-02.webp" width="900" height="900" loading="lazy" alt="우리 집 수도 배관 점검 신호 카드뉴스 — 첫 물 변색, 필터 변색, 수압 저하, 냄새·이물질"></span>
+            <span class="gmeta"><span class="gno">02</span><span class="gt">수도 배관, 이럴 때 점검해 보세요</span></span>
+          </button>
+        </li>
+        <li class="gcard">
+          <button class="gbtn" type="button" data-src="assets/guide-03.webp" data-title="2~3bar 적정압 원칙" data-alt="2~3bar 적정압 원칙 카드뉴스 — 무작정 센 압력은 배관에 독">
+            <span class="gframe"><img src="assets/guide-03.webp" width="900" height="900" loading="lazy" alt="2~3bar 적정압 원칙 카드뉴스 — 무작정 센 압력은 배관에 독"></span>
+            <span class="gmeta"><span class="gno">03</span><span class="gt">2~3bar 적정압 원칙</span></span>
+          </button>
+        </li>
+        <li class="gcard">
+          <button class="gbtn" type="button" data-src="assets/guide-04.webp" data-title="상담부터 시공 완료까지" data-alt="상담부터 시공 완료까지 5단계 진행 안내 카드뉴스">
+            <span class="gframe"><img src="assets/guide-04.webp" width="900" height="900" loading="lazy" alt="상담부터 시공 완료까지 5단계 진행 안내 카드뉴스"></span>
+            <span class="gmeta"><span class="gno">04</span><span class="gt">상담부터 시공 완료까지</span></span>
+          </button>
+        </li>
+        <li class="gcard">
+          <button class="gbtn" type="button" data-src="assets/guide-05.webp" data-title="추가금 0원 정찰제 단가표" data-alt="추가금 0원 정찰제 단가표 카드뉴스">
+            <span class="gframe"><img src="assets/guide-05.webp" width="900" height="900" loading="lazy" alt="추가금 0원 정찰제 단가표 카드뉴스"></span>
+            <span class="gmeta"><span class="gno">05</span><span class="gt">추가금 0원 정찰제 단가표</span></span>
+          </button>
+        </li>
+        <li class="gcard">
+          <button class="gbtn" type="button" data-src="assets/guide-06.webp" data-title="시공 후 책임과 사후 관리" data-alt="시공 후 책임과 사후 관리 카드뉴스 — 영업배상책임보험 최대 1억 원, 5일 책임 A/S">
+            <span class="gframe"><img src="assets/guide-06.webp" width="900" height="900" loading="lazy" alt="시공 후 책임과 사후 관리 카드뉴스 — 영업배상책임보험 최대 1억 원, 5일 책임 A/S"></span>
+            <span class="gmeta"><span class="gno">06</span><span class="gt">시공 후 책임과 사후 관리</span></span>
+          </button>
+        </li>
+        <li class="gcard">
+          <button class="gbtn" type="button" data-src="assets/guide-07.webp" data-title="자주 묻는 질문 세 가지" data-alt="자주 묻는 질문 세 가지 카드뉴스 — 수도만 세척, 지역난방, 세척 주기">
+            <span class="gframe"><img src="assets/guide-07.webp" width="900" height="900" loading="lazy" alt="자주 묻는 질문 세 가지 카드뉴스 — 수도만 세척, 지역난방, 세척 주기"></span>
+            <span class="gmeta"><span class="gno">07</span><span class="gt">자주 묻는 질문 세 가지</span></span>
+          </button>
+        </li>
+        <li class="gcard">
+          <button class="gbtn" type="button" data-src="assets/guide-08.webp" data-title="채팅 상담 안내" data-alt="채팅 상담 안내 카드뉴스 — 매일 09:00~21:00 연중무휴">
+            <span class="gframe"><img src="assets/guide-08.webp" width="900" height="900" loading="lazy" alt="채팅 상담 안내 카드뉴스 — 매일 09:00~21:00 연중무휴"></span>
+            <span class="gmeta"><span class="gno">08</span><span class="gt">채팅 상담 안내</span></span>
+          </button>
+        </li>
+      </ul>
+      <p class="guide-hint rv">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9.5 4l4 4-4 4"/></svg>
+        <span><span class="hint-m">옆으로 넘기거나 </span>카드를 누르면 크게 볼 수 있습니다.</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- LIGHTBOX -->
+  <div class="lb" id="lightbox" role="dialog" aria-modal="true" aria-label="카드 크게 보기" hidden>
+    <button class="lb-close" id="lbClose" type="button" aria-label="닫기">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <img class="lb-img" id="lbImg" src="assets/guide-01.webp" alt="">
+    <div class="lb-bar">
+      <button class="lb-nav" id="lbPrev" type="button" aria-label="이전 카드">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>
+      </button>
+      <div class="lb-meta" aria-live="polite">
+        <span class="lb-count" id="lbCount">1 / 8</span>
+        <span class="lb-title" id="lbTitle">운영 철칙 세 가지</span>
+      </div>
+      <button class="lb-nav" id="lbNext" type="button" aria-label="다음 카드">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+  </div>
 
   <!-- CONTACT -->
   <section class="section section--navy contact" id="contact">
@@ -770,6 +985,17 @@
   <a class="ab-solid" href="https://pf.kakao.com/_IplDX" target="_blank" rel="noopener">카카오채널 문의</a>
 </div>
 
+<div class="float-cta" aria-label="빠른 상담">
+  <a class="float-btn float-btn--kakao" href="https://pf.kakao.com/_IplDX" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6c-4.7 0-8.5 3-8.5 6.8 0 2.4 1.4 4.5 3.6 5.8l-.9 3.3c-.1.4.3.7.7.5l3.9-2.4c.4 0 .8.1 1.2.1 4.7 0 8.5-3 8.5-6.8S16.7 3.6 12 3.6z"/></svg>
+    <span>카카오톡 채널 문의</span>
+  </a>
+  <a class="float-btn float-btn--call" href="tel:01066154438">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.8h2.9c.4 0 .8.3.9.7l.9 3.2c.1.4 0 .8-.4 1l-1.7 1.1c1 2 2.6 3.6 4.6 4.6l1.1-1.7c.2-.4.6-.5 1-.4l3.2.9c.4.1.7.5.7.9v2.9c0 .6-.5 1.1-1.1 1.1C10.9 18.1 5.9 13.1 5.5 4.9c0-.6.5-1.1 1.1-1.1z"/></svg>
+    <span>010-6615-4438</span>
+  </a>
+</div>
+
 <script>
 (function(){
   var root = document.documentElement;
@@ -805,6 +1031,95 @@
   setTimeout(function(){
     if(!fired){ items.forEach(function(el){ el.classList.add('in'); }); }
   }, 2500);
+})();
+
+(function(){
+  var lb = document.getElementById('lightbox');
+  if(!lb) return;
+  var img = document.getElementById('lbImg');
+  var titleEl = document.getElementById('lbTitle');
+  var countEl = document.getElementById('lbCount');
+  var closeBtn = document.getElementById('lbClose');
+  var prevBtn = document.getElementById('lbPrev');
+  var nextBtn = document.getElementById('lbNext');
+  var btns = [].slice.call(document.querySelectorAll('.gbtn, .ba-btn'));
+  var items = btns.map(function(b){
+    return {
+      src: b.getAttribute('data-src'),
+      title: b.getAttribute('data-title'),
+      alt: b.getAttribute('data-alt') || b.getAttribute('data-title')
+    };
+  });
+  var idx = 0, lastFocus = null, hideTimer = null;
+
+  function render(){
+    var it = items[idx];
+    img.src = it.src;
+    img.alt = it.alt;
+    titleEl.textContent = it.title;
+    countEl.textContent = (idx + 1) + ' / ' + items.length;
+  }
+  function open(i){
+    if(hideTimer){ clearTimeout(hideTimer); hideTimer = null; }
+    idx = i;
+    lastFocus = document.activeElement;
+    render();
+    lb.hidden = false;
+    document.documentElement.classList.add('lb-open');
+    window.requestAnimationFrame(function(){
+      window.requestAnimationFrame(function(){ lb.classList.add('open'); });
+    });
+    try{ closeBtn.focus({preventScroll:true}); }catch(e){ closeBtn.focus(); }
+  }
+  function close(){
+    lb.classList.remove('open');
+    document.documentElement.classList.remove('lb-open');
+    hideTimer = setTimeout(function(){ lb.hidden = true; hideTimer = null; }, 240);
+    if(lastFocus && lastFocus.focus){
+      try{ lastFocus.focus({preventScroll:true}); }catch(e){ lastFocus.focus(); }
+    }
+  }
+  function step(d){
+    idx = (idx + d + items.length) % items.length;
+    render();
+  }
+
+  btns.forEach(function(b, i){
+    b.addEventListener('click', function(){ open(i); });
+  });
+  closeBtn.addEventListener('click', close);
+  prevBtn.addEventListener('click', function(){ step(-1); });
+  nextBtn.addEventListener('click', function(){ step(1); });
+  lb.addEventListener('click', function(e){ if(e.target === lb) close(); });
+
+  document.addEventListener('keydown', function(e){
+    if(lb.hidden) return;
+    if(e.key === 'Escape'){ close(); return; }
+    if(e.key === 'ArrowLeft'){ step(-1); return; }
+    if(e.key === 'ArrowRight'){ step(1); return; }
+    if(e.key === 'Tab'){
+      var f = [closeBtn, prevBtn, nextBtn];
+      var cur = f.indexOf(document.activeElement);
+      if(e.shiftKey){
+        if(cur <= 0){ e.preventDefault(); f[f.length - 1].focus(); }
+      } else {
+        if(cur === -1 || cur === f.length - 1){ e.preventDefault(); f[0].focus(); }
+      }
+    }
+  });
+
+  var touchX = null, touchY = null;
+  img.addEventListener('touchstart', function(e){
+    if(e.touches.length !== 1) return;
+    touchX = e.touches[0].clientX; touchY = e.touches[0].clientY;
+  }, {passive:true});
+  img.addEventListener('touchend', function(e){
+    if(touchX === null) return;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - touchX, dy = t.clientY - touchY;
+    touchX = null; touchY = null;
+    if(Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+  }, {passive:true});
 })();
 </script>
 </body>
