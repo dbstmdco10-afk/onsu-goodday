@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dbstmdco10-afk.github.io/onsu-goodday/sitemap.xml
