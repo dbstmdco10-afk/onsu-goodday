@@ -1,1 +1,0 @@
-# onsu-goodday
