@@ -130,9 +130,6 @@
     will-change:transform;
   }
 
-  /* ── count-up digits ────────────────────── */
-  .cnt{display:inline-block;font-variant-numeric:tabular-nums}
-
   /* ── type ───────────────────────────────── */
   h1,h2,h3{font-weight:700;letter-spacing:-0.03em;word-break:keep-all}
   h2{font-size:clamp(1.8rem,3.4vw,2.65rem);line-height:1.26;color:var(--ink);font-weight:800}
@@ -935,67 +932,6 @@
     .cm-num{font-size:clamp(1.7rem,8.4vw,2.1rem);padding:14px 8px}
   }
 
-  /* ── before / after compare slider ──────── */
-  .ba{position:relative}
-  .ba-frame{
-    user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:ew-resize;
-  }
-  .ba-art{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
-  .ba-before{position:absolute;inset:0;overflow:hidden;clip-path:inset(0 50% 0 0)}
-  .ba-tag{
-    position:absolute;top:12px;z-index:3;display:inline-flex;align-items:center;gap:6px;
-    padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.2;
-    letter-spacing:-0.01em;color:#fff;white-space:nowrap;pointer-events:none;
-    box-shadow:0 10px 22px -12px rgba(2,16,40,.55);
-  }
-  .ba-tag i{display:block;width:7px;height:7px;border-radius:50%;flex:0 0 auto}
-  .ba-tag--before{left:12px;background:rgba(15,23,42,.86);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-  .ba-tag--before i{background:#F59E0B}
-  .ba-tag--after{right:12px;background:var(--sky-500)}
-  .ba-tag--after i{background:#BAE0FF}
-  .ba-handle{
-    position:absolute;top:0;bottom:0;left:50%;width:48px;margin-left:-24px;z-index:4;
-    display:flex;align-items:center;justify-content:center;
-    cursor:ew-resize;touch-action:none;outline:none;
-    background:none;border:0;padding:0;
-  }
-  .ba-line{
-    position:absolute;top:0;bottom:0;left:50%;width:3px;margin-left:-1.5px;
-    background:linear-gradient(180deg,rgba(255,255,255,.9),#fff 50%,rgba(255,255,255,.9));
-    box-shadow:0 0 0 1px rgba(2,132,199,.3),0 0 14px rgba(14,165,233,.6);
-  }
-  .ba-knob{
-    position:relative;width:48px;height:48px;border-radius:50%;
-    display:flex;align-items:center;justify-content:center;
-    background:linear-gradient(135deg,#38BDF8 0%,#0EA5E9 46%,#2563EB 100%);
-    border:3px solid #fff;color:#fff;
-    box-shadow:0 12px 26px -10px rgba(2,132,199,.78),0 0 0 1px rgba(14,165,233,.25);
-    transition:transform .18s ease;
-  }
-  .ba-knob svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-  .ba-knob::after{
-    content:"";position:absolute;inset:-9px;border-radius:50%;
-    border:2px solid rgba(14,165,233,.55);pointer-events:none;
-  }
-  @media(prefers-reduced-motion:no-preference){
-    .ba-knob::after{animation:baPing 2.6s cubic-bezier(0.22,1,0.36,1) 4}
-  }
-  @keyframes baPing{
-    0%{transform:scale(.72);opacity:.85}
-    70%,100%{transform:scale(1.38);opacity:0}
-  }
-  .ba-frame:hover .ba-knob,.ba-frame.dragging .ba-knob,.ba-handle:focus-visible .ba-knob{transform:scale(1.07)}
-  .ba-handle:focus-visible .ba-knob{box-shadow:0 0 0 3px var(--sky-200),0 12px 26px -10px rgba(2,132,199,.78)}
-  .ba-frame:hover{border-color:var(--sky-300)}
-  @media(max-width:640px){
-    .ba-tag{font-size:11px;padding:5px 9px;gap:5px;top:10px}
-    .ba-tag--before{left:9px}
-    .ba-tag--after{right:9px}
-    .ba-handle{width:44px;margin-left:-22px}
-    .ba-knob{width:44px;height:44px}
-    .ba-knob svg{width:20px;height:20px}
-  }
-
   /* ── calc toast ─────────────────────────── */
   .toast{
     position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));z-index:260;
@@ -1042,7 +978,6 @@
   .gbtn:hover .gframe{transform:translateY(-5px);box-shadow:0 26px 44px -26px rgba(14,165,233,.55)}
   .result-frame{transition:transform .3s cubic-bezier(0.22,1,0.36,1),border-color .25s ease,box-shadow .3s ease}
   .result-btn:hover .result-frame,.vitem:hover .vframe{transform:translateY(-5px);box-shadow:0 26px 46px -26px rgba(14,165,233,.5)}
-  .ba-frame:hover{box-shadow:0 26px 46px -26px rgba(14,165,233,.5)}
 
   /* ── reveal ─────────────────────────────── */
   @keyframes rvIn{
@@ -1062,9 +997,8 @@
   }
   @media(prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
-    .result-frame img,.gframe img,.svc-card,.gframe,.result-frame,.rules li,.psteps li,.ba-knob{transition:none}
+    .result-frame img,.gframe img,.svc-card,.gframe,.result-frame,.rules li,.psteps li{transition:none}
     .hero-ripple{display:none}
-    .ba-knob::after{animation:none !important}
     .btn--sky::after,.btn--white::after,.calc-link::after,.mobar-call::after,.cm-btn--call::after,.trustbar::after{display:none}
   }
 </style>
@@ -1177,7 +1111,7 @@
           </span>
           <h3>수도배관 세척</h3>
           <p>수도계량기에서 수전까지. 물과 공기를 순환시켜 배관 안 녹과 스케일을 밀어냅니다. 첫 물에서 냄새나 변색이 느껴진다면 점검이 필요한 때입니다.</p>
-          <p class="svc-price"><span>35평 이하</span><strong><span class="cnt" data-count="15">15</span>만 원</strong></p>
+          <p class="svc-price"><span>35평 이하</span><strong>15만 원</strong></p>
         </article>
         <article class="svc-card">
           <span class="svc-ic" aria-hidden="true">
@@ -1185,7 +1119,7 @@
           </span>
           <h3>난방배관 세척</h3>
           <p>분배기에서 각 방 배관까지. 특수장비로 순환 세척해 막힌 흐름을 정리합니다. 방마다 온도가 다르다면 배관 안 슬러지를 의심해 보세요.</p>
-          <p class="svc-price"><span>35평 이하</span><strong><span class="cnt" data-count="15">15</span>만 원</strong></p>
+          <p class="svc-price"><span>35평 이하</span><strong>15만 원</strong></p>
         </article>
         <article class="svc-card">
           <span class="svc-ic" aria-hidden="true">
@@ -1193,7 +1127,7 @@
           </span>
           <h3>수도·난방 동시 케어</h3>
           <p>한 번의 방문으로 수도배관과 난방배관을 함께 세척합니다. 출장을 따로 잡을 필요 없고, 함께 진행하면 비용도 더 합리적입니다.</p>
-          <p class="svc-price"><span>35평 이하</span><strong><span class="cnt" data-count="20">20</span>만 원</strong></p>
+          <p class="svc-price"><span>35평 이하</span><strong>20만 원</strong></p>
         </article>
       </div>
     </div>
@@ -1208,135 +1142,13 @@
       </div>
       <div class="result-grid" data-stagger="90">
         <figure class="result-item">
-          <div class="ba" id="baSlider">
-            <div class="result-frame ba-frame" id="baFrame">
-              <!-- 세척 후 (기본 레이어) -->
-              <svg class="ba-art" viewBox="0 0 900 900" role="img" aria-label="세척 후 배관 내부 — 맑은 물이 흐르는 깨끗한 통로 (예시 그래픽)">
-                <defs>
-                  <linearGradient id="baA-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8FBFF"/><stop offset="1" stop-color="#DFF1FF"/></linearGradient>
-                  <linearGradient id="baA-shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E2E8F0"/><stop offset=".16" stop-color="#FFFFFF"/><stop offset=".38" stop-color="#CBD5E1"/><stop offset=".62" stop-color="#F1F5F9"/><stop offset=".84" stop-color="#94A3B8"/><stop offset="1" stop-color="#64748B"/></linearGradient>
-                  <linearGradient id="baA-lumen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0F9FF"/><stop offset=".2" stop-color="#BAE0FF"/><stop offset=".42" stop-color="#7DD3FC"/><stop offset=".62" stop-color="#38BDF8"/><stop offset=".84" stop-color="#0EA5E9"/><stop offset="1" stop-color="#0284C7"/></linearGradient>
-                  <linearGradient id="baA-ring" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CBD5E1"/><stop offset=".2" stop-color="#F8FAFC"/><stop offset=".55" stop-color="#CBD5E1"/><stop offset="1" stop-color="#64748B"/></linearGradient>
-                  <radialGradient id="baA-glow" cx=".82" cy=".12" r=".7"><stop offset="0" stop-color="#7DD3FC" stop-opacity=".3"/><stop offset="1" stop-color="#7DD3FC" stop-opacity="0"/></radialGradient>
-                </defs>
-                <rect width="900" height="900" fill="url(#baA-bg)"/>
-                <rect width="900" height="900" fill="url(#baA-glow)"/>
-                <ellipse cx="450" cy="678" rx="430" ry="26" fill="#0F172A" opacity=".08"/>
-                <rect x="-40" y="250" width="980" height="400" fill="url(#baA-shell)"/>
-                <rect x="-40" y="270" width="980" height="8" fill="#FFFFFF" opacity=".7"/>
-                <rect x="-40" y="612" width="980" height="6" fill="#FFFFFF" opacity=".2"/>
-                <rect x="-40" y="312" width="980" height="276" fill="url(#baA-lumen)"/>
-                <rect x="-40" y="326" width="980" height="34" fill="#FFFFFF" opacity=".22"/>
-                <rect x="-40" y="312" width="980" height="6" fill="#FFFFFF" opacity=".85"/>
-                <rect x="-40" y="582" width="980" height="6" fill="#FFFFFF" opacity=".55"/>
-                <g fill="none" stroke="#FFFFFF" stroke-linecap="round">
-                  <path d="M-20 398 C120 374 240 422 380 398 C520 374 640 422 780 398 C840 388 890 396 920 392" stroke-width="9" opacity=".5"/>
-                  <path d="M-20 462 C110 444 230 482 370 458 C510 434 630 478 770 454 C830 444 884 452 920 448" stroke-width="6" opacity=".38"/>
-                  <path d="M-20 528 C130 508 250 544 390 520 C530 496 650 538 790 514 C846 504 892 512 920 508" stroke-width="7" opacity=".34"/>
-                </g>
-                <g fill="#FFFFFF">
-                  <circle cx="140" cy="360" r="12" opacity=".55"/>
-                  <circle cx="248" cy="520" r="8" opacity=".6"/>
-                  <circle cx="332" cy="432" r="6" opacity=".65"/>
-                  <circle cx="420" cy="556" r="5" opacity=".6"/>
-                  <circle cx="506" cy="372" r="10" opacity=".5"/>
-                  <circle cx="592" cy="498" r="13" opacity=".55"/>
-                  <circle cx="664" cy="414" r="6" opacity=".65"/>
-                  <circle cx="742" cy="556" r="8" opacity=".55"/>
-                  <circle cx="812" cy="430" r="11" opacity=".5"/>
-                  <circle cx="862" cy="342" r="6" opacity=".6"/>
-                </g>
-                <g fill="none" stroke="#FFFFFF" stroke-width="3" opacity=".8">
-                  <circle cx="196" cy="456" r="9"/>
-                  <circle cx="470" cy="452" r="12"/>
-                  <circle cx="704" cy="352" r="8"/>
-                  <circle cx="780" cy="472" r="7"/>
-                </g>
-                <g fill="#FFFFFF">
-                  <path d="M300 436 L304 450 L318 454 L304 458 L300 472 L296 458 L282 454 L296 450 Z" opacity=".85"/>
-                  <path d="M626 372 L629 382 L639 385 L629 388 L626 398 L623 388 L613 385 L623 382 Z" opacity=".8"/>
-                  <path d="M760 508 L763 518 L773 521 L763 524 L760 534 L757 524 L747 521 L757 518 Z" opacity=".75"/>
-                </g>
-                <rect x="52" y="238" width="30" height="424" rx="9" fill="url(#baA-ring)"/>
-                <rect x="818" y="238" width="30" height="424" rx="9" fill="url(#baA-ring)"/>
-                <rect x="56" y="244" width="8" height="412" rx="4" fill="#FFFFFF" opacity=".5"/>
-                <rect x="822" y="244" width="8" height="412" rx="4" fill="#FFFFFF" opacity=".5"/>
-              </svg>
-              <!-- 세척 전 (왼쪽 오버레이) -->
-              <div class="ba-before" id="baBefore">
-                <svg class="ba-art" viewBox="0 0 900 900" aria-hidden="true" focusable="false">
-                  <defs>
-                    <linearGradient id="baB-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8FBFF"/><stop offset="1" stop-color="#E3F2FF"/></linearGradient>
-                    <linearGradient id="baB-shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CBD5E1"/><stop offset=".16" stop-color="#F8FAFC"/><stop offset=".38" stop-color="#CBD5E1"/><stop offset=".62" stop-color="#94A3B8"/><stop offset=".84" stop-color="#64748B"/><stop offset="1" stop-color="#475569"/></linearGradient>
-                    <linearGradient id="baB-lumen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3F2A12"/><stop offset=".3" stop-color="#6B4218"/><stop offset=".55" stop-color="#8A5A22"/><stop offset=".8" stop-color="#5A3816"/><stop offset="1" stop-color="#33200D"/></linearGradient>
-                    <linearGradient id="baB-scale" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6B3F17"/><stop offset=".5" stop-color="#A1622A"/><stop offset="1" stop-color="#5B3413"/></linearGradient>
-                    <linearGradient id="baB-scaleB" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#5B3413"/><stop offset=".5" stop-color="#9A5A24"/><stop offset="1" stop-color="#6B3F17"/></linearGradient>
-                    <linearGradient id="baB-ring" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#94A3B8"/><stop offset=".2" stop-color="#E2E8F0"/><stop offset=".55" stop-color="#94A3B8"/><stop offset="1" stop-color="#475569"/></linearGradient>
-                    <radialGradient id="baB-glow" cx=".82" cy=".12" r=".7"><stop offset="0" stop-color="#B45309" stop-opacity=".16"/><stop offset="1" stop-color="#B45309" stop-opacity="0"/></radialGradient>
-                  </defs>
-                  <rect width="900" height="900" fill="url(#baB-bg)"/>
-                  <rect width="900" height="900" fill="url(#baB-glow)"/>
-                  <ellipse cx="450" cy="678" rx="430" ry="26" fill="#0F172A" opacity=".08"/>
-                  <rect x="-40" y="250" width="980" height="400" fill="url(#baB-shell)"/>
-                  <g opacity=".55">
-                    <ellipse cx="150" cy="264" rx="95" ry="20" fill="#9A3412"/>
-                    <ellipse cx="390" cy="640" rx="130" ry="22" fill="#B45309"/>
-                    <ellipse cx="700" cy="266" rx="110" ry="18" fill="#7C2D12"/>
-                    <ellipse cx="560" cy="258" rx="55" ry="12" fill="#D97706" opacity=".7"/>
-                    <ellipse cx="250" cy="644" rx="70" ry="14" fill="#7C2D12" opacity=".8"/>
-                  </g>
-                  <g opacity=".45">
-                    <rect x="170" y="278" width="10" height="70" rx="5" fill="#9A3412"/>
-                    <rect x="360" y="590" width="12" height="76" rx="6" fill="#7C2D12"/>
-                    <rect x="730" y="280" width="9" height="58" rx="4" fill="#9A3412"/>
-                  </g>
-                  <rect x="-40" y="270" width="980" height="8" fill="#FFFFFF" opacity=".4"/>
-                  <rect x="-40" y="312" width="980" height="276" fill="url(#baB-lumen)"/>
-                  <g fill="none" stroke="#2B1A0A" stroke-linecap="round" opacity=".35">
-                    <path d="M40 450 C150 415 230 485 350 450 C470 415 560 480 680 448 C760 428 820 452 880 440" stroke-width="10"/>
-                    <path d="M60 520 C170 490 260 546 380 512 C500 478 590 536 720 506" stroke-width="7"/>
-                  </g>
-                  <path d="M-40 300 L-40 366 C10 372 40 346 78 356 C118 366 138 394 176 380 C214 366 232 340 268 354 C304 368 322 400 362 386 C398 372 418 344 452 358 C488 372 504 400 540 384 C576 368 598 342 634 356 C670 370 690 396 726 380 C762 364 782 342 818 356 C854 370 876 392 910 376 L940 368 L940 300 Z" fill="url(#baB-scale)"/>
-                  <path d="M-40 600 L-40 540 C10 526 44 552 80 542 C118 532 140 506 178 520 C216 534 236 562 274 548 C312 534 332 508 370 522 C408 536 428 564 466 550 C504 536 526 512 564 526 C602 540 622 566 660 552 C698 538 720 514 758 528 C796 542 816 566 854 552 C888 538 912 520 940 530 L940 600 Z" fill="url(#baB-scaleB)"/>
-                  <g fill="#6B3F17">
-                    <circle cx="110" cy="374" r="12"/><circle cx="230" cy="362" r="10"/><circle cx="334" cy="394" r="14"/><circle cx="432" cy="364" r="10"/>
-                    <circle cx="506" cy="394" r="12"/><circle cx="600" cy="366" r="10"/><circle cx="706" cy="390" r="13"/><circle cx="802" cy="366" r="10"/>
-                  </g>
-                  <g fill="#7C4A1E">
-                    <circle cx="146" cy="524" r="12"/><circle cx="252" cy="548" r="11"/><circle cx="352" cy="522" r="12"/><circle cx="448" cy="552" r="13"/>
-                    <circle cx="544" cy="524" r="10"/><circle cx="642" cy="552" r="12"/><circle cx="738" cy="526" r="11"/><circle cx="844" cy="550" r="12"/>
-                  </g>
-                  <g>
-                    <circle cx="120" cy="470" r="8" fill="#B45309"/>
-                    <circle cx="196" cy="440" r="4" fill="#D97706"/>
-                    <circle cx="268" cy="480" r="9" fill="#92400E"/>
-                    <circle cx="330" cy="442" r="5" fill="#B45309"/>
-                    <circle cx="410" cy="468" r="8" fill="#7C2D12"/>
-                    <circle cx="484" cy="436" r="4" fill="#D97706"/>
-                    <circle cx="540" cy="470" r="6" fill="#92400E"/>
-                    <circle cx="610" cy="444" r="5" fill="#B45309"/>
-                    <circle cx="682" cy="470" r="9" fill="#7C2D12"/>
-                    <circle cx="760" cy="438" r="4" fill="#D97706"/>
-                    <circle cx="822" cy="468" r="6" fill="#92400E"/>
-                    <rect x="150" y="496" width="14" height="8" rx="2" fill="#92400E" opacity=".9" transform="rotate(-18 157 500)"/>
-                    <rect x="580" y="420" width="12" height="7" rx="2" fill="#B45309" opacity=".9" transform="rotate(22 586 423)"/>
-                    <rect x="706" y="508" width="13" height="7" rx="2" fill="#7C2D12" opacity=".9" transform="rotate(-12 712 511)"/>
-                  </g>
-                  <rect x="52" y="238" width="30" height="424" rx="9" fill="url(#baB-ring)"/>
-                  <rect x="818" y="238" width="30" height="424" rx="9" fill="url(#baB-ring)"/>
-                  <rect x="56" y="244" width="8" height="412" rx="4" fill="#FFFFFF" opacity=".35"/>
-                  <rect x="822" y="244" width="8" height="412" rx="4" fill="#FFFFFF" opacity=".35"/>
-                </svg>
-                <span class="ba-tag ba-tag--before"><i aria-hidden="true"></i>세척 전 (녹·스케일)</span>
-              </div>
-              <span class="ba-tag ba-tag--after"><i aria-hidden="true"></i>세척 후 (맑은 통로)</span>
-              <button class="ba-handle" id="baHandle" type="button" role="slider" aria-label="배관 내부 세척 전후 비교 위치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-orientation="horizontal">
-                <span class="ba-line" aria-hidden="true"></span>
-                <span class="ba-knob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg></span>
-              </button>
-            </div>
-          </div>
-          <figcaption>배관 내부 상태 비교 (예시 그래픽) <span>좌우로 밀어 비교</span></figcaption>
+          <button class="result-btn lightbox-btn" type="button" data-src="assets/ba-pipe.webp" data-title="세척 전·후 배관 속 비교" data-alt="세척 전·후 배관 속 비교 카드뉴스 — 눈엔 맑아 보여도 10년 된 배관 속은 다릅니다">
+            <span class="result-frame">
+              <img src="assets/ba-pipe.webp" width="900" height="900" loading="lazy" alt="세척 전·후 배관 속 비교 카드뉴스 — 눈엔 맑아 보여도 10년 된 배관 속은 다릅니다">
+              <span class="result-zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5M10.5 8v5M8 10.5h5"/></svg></span>
+            </span>
+          </button>
+          <figcaption>세척 전·후 배관 속 비교 <span>눌러서 크게 보기</span></figcaption>
         </figure>
         <div class="result-videos">
           <div class="vpair">
@@ -1364,9 +1176,9 @@
         </div>
       </div>
       <ul class="result-facts" data-stagger="80">
-        <li><strong>약 <em><span class="cnt" data-count="2">2</span>시간</em> 내외</strong><span>일반 가정 기준 소요 시간</span></li>
+        <li><strong>약 <em>2시간</em> 내외</strong><span>일반 가정 기준 소요 시간</span></li>
         <li><strong>추가금 <em>0원</em></strong><span>정찰제 · 작업 중 금액 변동 없음</span></li>
-        <li><strong><em><span class="cnt" data-count="5">5</span>일</em> 책임 A/S</strong><span>작업 완료 후 이상 확인</span></li>
+        <li><strong><em>5일</em> 책임 A/S</strong><span>작업 완료 후 이상 확인</span></li>
       </ul>
     </div>
   </section>
@@ -2006,42 +1818,9 @@
 
   var items = [].slice.call(document.querySelectorAll('.rv'));
 
-  function easeOutCubic(t){ return 1 - Math.pow(1 - t, 3); }
-  function countUp(el){
-    if(el.getAttribute('data-counted') === '1') return;
-    el.setAttribute('data-counted', '1');
-    var target = parseInt(el.getAttribute('data-count'), 10);
-    if(reduce || isNaN(target) || target === 0) return;
-    var dur = 700, start = null;
-    el.textContent = '0';
-    function step(ts){
-      if(start === null) start = ts;
-      var t = Math.min(1, (ts - start) / dur);
-      el.textContent = String(Math.round(target * easeOutCubic(t)));
-      if(t < 1){ window.requestAnimationFrame(step); }
-      else { el.textContent = String(target); }
-    }
-    window.requestAnimationFrame(step);
-  }
-  function parseTimeMs(v){
-    if(!v) return 0;
-    v = String(v);
-    if(v.indexOf('ms') > -1) return parseFloat(v) || 0;
-    return (parseFloat(v) || 0) * 1000;
-  }
-  function startCounts(el){
-    var nodes = [].slice.call(el.querySelectorAll('[data-count]'));
-    if(!nodes.length) return;
-    var delay = 0;
-    try{ delay = parseTimeMs(window.getComputedStyle(el).animationDelay); }catch(e){}
-    if(delay > 0){ window.setTimeout(function(){ nodes.forEach(countUp); }, delay + 30); }
-    else { nodes.forEach(countUp); }
-  }
-
   if(!('IntersectionObserver' in window) || !items.length){
     root.classList.add('no-anim');
     items.forEach(function(el){ el.classList.add('in'); });
-    [].slice.call(document.querySelectorAll('[data-count]')).forEach(function(el){ el.setAttribute('data-counted', '1'); });
     return;
   }
 
@@ -2051,7 +1830,6 @@
     el.classList.add('in');
     var i = pending.indexOf(el);
     if(i > -1) pending.splice(i, 1);
-    startCounts(el);
   }
   function sweep(){
     if(!pending.length) return;
@@ -2123,73 +1901,6 @@
   window.addEventListener('scroll', onScroll, {passive:true});
   window.addEventListener('resize', onScroll, {passive:true});
   update();
-})();
-
-// 세척 전·후 비교 슬라이더 (터치·마우스·키보드)
-(function(){
-  var frame = document.getElementById('baFrame');
-  if(!frame) return;
-  var before = document.getElementById('baBefore');
-  var handle = document.getElementById('baHandle');
-  if(!before || !handle) return;
-  var p = 50;
-  function apply(){
-    var rp = Math.round(p * 10) / 10;
-    var clip = 'inset(0 ' + (100 - rp) + '% 0 0)';
-    before.style.clipPath = clip;
-    before.style.webkitClipPath = clip;
-    handle.style.left = rp + '%';
-    handle.setAttribute('aria-valuenow', String(Math.round(rp)));
-    handle.setAttribute('aria-valuetext', '세척 전 ' + Math.round(rp) + '%, 세척 후 ' + (100 - Math.round(rp)) + '%');
-    frame.setAttribute('data-pos', String(Math.round(rp)));
-  }
-  function setFromX(clientX){
-    var r = frame.getBoundingClientRect();
-    if(r.width <= 0) return;
-    var next = ((clientX - r.left) / r.width) * 100;
-    p = Math.max(0, Math.min(100, next));
-    apply();
-  }
-  var dragging = false, activeId = null;
-  frame.addEventListener('pointerdown', function(e){
-    if(e.button !== undefined && e.button !== 0) return;
-    dragging = true;
-    activeId = e.pointerId;
-    frame.classList.add('dragging');
-    try{ frame.setPointerCapture(e.pointerId); }catch(err){}
-    setFromX(e.clientX);
-  });
-  frame.addEventListener('pointermove', function(e){
-    if(!dragging || (activeId !== null && e.pointerId !== activeId)) return;
-    setFromX(e.clientX);
-  });
-  function endDrag(){
-    if(!dragging) return;
-    dragging = false;
-    activeId = null;
-    frame.classList.remove('dragging');
-  }
-  frame.addEventListener('pointerup', endDrag);
-  frame.addEventListener('pointercancel', endDrag);
-  frame.addEventListener('lostpointercapture', endDrag);
-  if(!window.PointerEvent){
-    frame.addEventListener('touchstart', function(e){
-      if(e.touches.length === 1) setFromX(e.touches[0].clientX);
-    }, {passive:true});
-    frame.addEventListener('touchmove', function(e){
-      if(e.touches.length !== 1) return;
-      e.preventDefault();
-      setFromX(e.touches[0].clientX);
-    }, {passive:false});
-  }
-  handle.addEventListener('keydown', function(e){
-    var step = e.shiftKey ? 10 : 4;
-    if(e.key === 'ArrowLeft' || e.key === 'ArrowDown'){ p = Math.max(0, p - step); apply(); e.preventDefault(); }
-    else if(e.key === 'ArrowRight' || e.key === 'ArrowUp'){ p = Math.min(100, p + step); apply(); e.preventDefault(); }
-    else if(e.key === 'Home'){ p = 0; apply(); e.preventDefault(); }
-    else if(e.key === 'End'){ p = 100; apply(); e.preventDefault(); }
-  });
-  apply();
 })();
 
 (function(){
