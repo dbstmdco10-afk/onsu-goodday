@@ -1883,18 +1883,18 @@
       }
     });
   }
+  var bypassLink = false;
   if(link){
     link.addEventListener('click', function(e){
+      if(bypassLink){ bypassLink = false; return; }
       if(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       e.preventDefault();
-      var url = link.getAttribute('href');
       copyText(conditionText()).then(function(){
         showToast('조건이 복사됐어요! 카카오톡에 붙여 넣어 주세요');
         setTimeout(function(){
-          var w = null;
-          try{ w = window.open(url, '_blank'); }catch(err){ w = null; }
-          if(w){ try{ w.opener = null; }catch(err){} }
-          else { window.location.href = url; }
+          // 같은 <a href target="_blank"> 링크를 그대로 눌러 새 탭으로 연다 (앱 화면에서도 링크 열림)
+          bypassLink = true;
+          try{ link.click(); }catch(err){ bypassLink = false; }
         }, 450);
       });
     });
