@@ -36,7 +36,6 @@
   "description": "수도권 수도·난방 배관 세척 전문. 특수장비 사용 · 직영팀 직접 시공 · 추가금 없는 정찰제.",
   "url": "https://dbstmdco10-afk.github.io/onsu-goodday/",
   "image": "https://dbstmdco10-afk.github.io/onsu-goodday/assets/og-image.jpg",
-  "telephone": "+82-10-6615-4438",
   "address": {
     "@type": "PostalAddress",
     "streetAddress": "협력로 281, D동 709호(정왕동, 메가폴리스)",
@@ -142,7 +141,7 @@
   /* ── buttons ────────────────────────────── */
   .btn{
     display:inline-flex;align-items:center;justify-content:center;gap:9px;
-    height:56px;padding:0 28px;border-radius:999px;
+    height:56px;padding:0 28px;border-radius:999px;border:0;cursor:pointer;
     font-size:15.5px;font-weight:700;letter-spacing:-0.015em;
     transition:background .2s ease,border-color .2s ease,color .2s ease,transform .16s ease,box-shadow .2s ease;
     white-space:nowrap;
@@ -697,6 +696,8 @@
   .foot-info dt{flex:0 0 auto;color:#64748B;min-width:0}
   .foot-info dd{margin:0;color:#334155}
   .foot-info a{color:#334155}
+  .foot-call{border:0;background:none;padding:0;font:inherit;line-height:inherit;color:var(--sky-700);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--sky-300)}
+  .foot-call:hover{color:var(--sky-600);text-decoration-color:var(--sky-500)}
   .foot-bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-top:22px}
   .foot-badges{display:flex;flex-wrap:wrap;gap:8px}
   .foot-badges span{
@@ -730,6 +731,7 @@
       background:#fff;border:1px solid var(--line);color:var(--sky-700);
       box-shadow:0 10px 24px -14px rgba(2,132,199,.5);
       transition:background .2s ease,color .2s ease,border-color .2s ease;
+      cursor:pointer;padding:0;
     }
     .qb-btn:hover{background:var(--sky-600);color:#fff;border-color:var(--sky-600)}
     .qb-btn svg{width:21px;height:21px}
@@ -746,11 +748,12 @@
     -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
     border-top:1px solid var(--line);
   }
-  .mobar a{
+  .mobar a,.mobar button{
     display:flex;align-items:center;justify-content:center;gap:8px;
     height:50px;border-radius:14px;
     font-size:15px;font-weight:700;letter-spacing:-0.015em;
   }
+  .mobar button{border:0;padding:0;cursor:pointer;font-family:inherit;letter-spacing:-0.015em}
   .mobar svg{width:18px;height:18px}
   .mobar-call{background:linear-gradient(135deg,#0EA5E9,#0284C7);color:#fff;box-shadow:0 12px 24px -14px rgba(2,132,199,.65)}
   .mobar-call svg{fill:currentColor}
@@ -760,6 +763,87 @@
   @media(min-width:900px){
     .mobar{display:none}
     body{padding-bottom:0}
+  }
+
+  /* ── call modal ─────────────────────────── */
+  html.cm-open,html.cm-open body{overflow:hidden}
+  .cm{
+    position:fixed;inset:0;z-index:220;
+    display:flex;align-items:center;justify-content:center;
+    padding:20px;
+    background:rgba(15,23,42,.46);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    opacity:0;transition:opacity .2s ease;
+  }
+  .cm[hidden]{display:none}
+  .cm.open{opacity:1}
+  .cm-card{
+    position:relative;isolation:isolate;overflow:hidden;
+    width:100%;max-width:400px;
+    background:#fff;border-radius:28px;
+    padding:36px 26px 26px;
+    text-align:center;
+    box-shadow:0 40px 80px -30px rgba(2,132,199,.55),0 0 0 1px rgba(186,224,255,.65);
+    transform:translateY(10px) scale(.97);
+    transition:transform .24s cubic-bezier(.22,.61,.36,1);
+  }
+  .cm.open .cm-card{transform:none}
+  .cm-card::before{
+    content:"";position:absolute;left:0;right:0;top:0;height:104px;z-index:-1;pointer-events:none;
+    background:linear-gradient(180deg,#E4F2FF 0%,rgba(228,242,255,0) 100%);
+  }
+  .cm-close{
+    position:absolute;top:14px;right:14px;
+    width:38px;height:38px;border-radius:50%;
+    border:0;background:rgba(255,255,255,.88);color:var(--ink-2);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    box-shadow:inset 0 0 0 1px var(--line);
+    transition:background .18s ease,color .18s ease;
+  }
+  .cm-close:hover{background:var(--ice-2);color:var(--sky-700)}
+  .cm-close svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  .cm-ic{
+    width:60px;height:60px;margin:0 auto 14px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,#0EA5E9 0%,#0284C7 100%);color:#fff;
+    box-shadow:0 16px 30px -14px rgba(2,132,199,.62);
+  }
+  .cm-ic svg{width:28px;height:28px;fill:currentColor}
+  .cm-title{font-size:1.5rem;font-weight:800;letter-spacing:-0.03em;line-height:1.3;color:var(--ink)}
+  .cm-desc{margin-top:10px;font-size:14.5px;line-height:1.72;color:var(--ink-2);word-break:keep-all}
+  .cm-num{
+    margin:18px 0 0;padding:15px 12px;border-radius:16px;
+    background:var(--ice);border:1px solid var(--sky-200);
+    font-size:clamp(1.9rem,7vw,2.25rem);font-weight:800;letter-spacing:0.01em;
+    line-height:1.15;color:var(--sky-700);
+    font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .cm-num:empty{display:none}
+  .cm-actions{margin-top:18px;display:grid;gap:10px}
+  .cm-btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;height:54px;border-radius:999px;
+    font-size:15.5px;font-weight:800;letter-spacing:-0.015em;
+    cursor:pointer;border:0;
+    transition:background .2s ease,border-color .2s ease,color .2s ease,transform .16s ease;
+  }
+  .cm-btn:active{transform:scale(.985)}
+  .cm-btn svg{width:18px;height:18px;flex:0 0 auto}
+  .cm-btn--call{
+    background:linear-gradient(135deg,#0EA5E9 0%,#0284C7 100%);color:#fff;
+    box-shadow:0 18px 34px -16px rgba(2,132,199,.65);
+  }
+  .cm-btn--call:hover{background:linear-gradient(135deg,#0284C7 0%,#0369A1 100%)}
+  .cm-btn--call svg{fill:currentColor}
+  .cm-btn--copy{background:#fff;border:1.5px solid var(--sky-300);color:var(--sky-700)}
+  .cm-btn--copy:hover{background:var(--ice);border-color:var(--sky-500)}
+  .cm-btn--copy svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .cm-btn--copy.copied{background:var(--sky-600);border-color:var(--sky-600);color:#fff}
+  .cm-btn:focus-visible,.cm-close:focus-visible{outline:2px solid var(--sky-500);outline-offset:2px}
+  @media(max-width:420px){
+    .cm{padding:16px}
+    .cm-card{padding:32px 20px 20px;border-radius:24px}
+    .cm-num{font-size:clamp(1.7rem,8.4vw,2.1rem);padding:14px 8px}
   }
 
   /* ── reveal ─────────────────────────────── */
@@ -830,10 +914,10 @@
             <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor"><path d="M12 3.6c-4.7 0-8.5 3-8.5 6.8 0 2.4 1.4 4.5 3.6 5.8l-.9 3.3c-.1.4.3.7.7.5l3.9-2.4c.4 0 .8.1 1.2.1 4.7 0 8.5-3 8.5-6.8S16.7 3.6 12 3.6z"/></svg>
             <span>카카오톡 상담</span>
           </a>
-          <a class="btn btn--ghost" href="tel:010-6615-4438">
+          <button class="btn btn--ghost" type="button" data-call-open>
             <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor"><path d="M6.6 3.8h2.9c.4 0 .8.3.9.7l.9 3.2c.1.4 0 .8-.4 1l-1.7 1.1c1 2 2.6 3.6 4.6 4.6l1.1-1.7c.2-.4.6-.5 1-.4l3.2.9c.4.1.7.5.7.9V17c0 .6-.5 1.1-1.1 1.1C10.8 18.1 5.9 13.2 5.5 4.9c0-.6.5-1.1 1.1-1.1z"/></svg>
-            <span>전화 010-6615-4438</span>
-          </a>
+            <span>전화 상담</span>
+          </button>
         </div>
       </div>
     </div>
@@ -1183,12 +1267,12 @@
       <div class="cta-card rv">
         <div class="cta-in">
           <h2>우리 집 수도·난방 세척이 필요하다면?</h2>
-          <p>전화 한 통으로 평형과 시공 종류에 따른 정찰제 금액을 바로 안내드립니다.</p>
+          <p>전화 상담 한 통으로 평형과 시공 종류에 따른 정찰제 금액을 바로 안내드립니다.</p>
           <div class="cta-actions">
-            <a class="btn btn--white" href="tel:010-6615-4438">
+            <button class="btn btn--white" type="button" data-call-open>
               <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor"><path d="M6.6 3.8h2.9c.4 0 .8.3.9.7l.9 3.2c.1.4 0 .8-.4 1l-1.7 1.1c1 2 2.6 3.6 4.6 4.6l1.1-1.7c.2-.4.6-.5 1-.4l3.2.9c.4.1.7.5.7.9V17c0 .6-.5 1.1-1.1 1.1C10.8 18.1 5.9 13.2 5.5 4.9c0-.6.5-1.1 1.1-1.1z"/></svg>
-              <span>전화 문의하기</span>
-            </a>
+              <span>전화 상담</span>
+            </button>
             <a class="btn btn--outline" href="https://pf.kakao.com/_IplDX" target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor"><path d="M12 3.6c-4.7 0-8.5 3-8.5 6.8 0 2.4 1.4 4.5 3.6 5.8l-.9 3.3c-.1.4.3.7.7.5l3.9-2.4c.4 0 .8.1 1.2.1 4.7 0 8.5-3 8.5-6.8S16.7 3.6 12 3.6z"/></svg>
               <span>카카오톡 채널 상담</span>
@@ -1226,7 +1310,7 @@
       <div><dt>상호</dt><dd>온수좋은날</dd></div>
       <div><dt>대표자</dt><dd>윤승채</dd></div>
       <div><dt>사업자등록번호</dt><dd>725-26-02183</dd></div>
-      <div><dt>전화</dt><dd><a href="tel:010-6615-4438">010-6615-4438</a></dd></div>
+      <div><dt>전화</dt><dd><button class="foot-call" type="button" data-call-open>전화 상담</button></dd></div>
       <div class="wide"><dt>주소</dt><dd>경기도 시흥시 협력로 281, D동 709호(정왕동, 메가폴리스)</dd></div>
       <div><dt>운영시간</dt><dd>09:00 ~ 21:00 (연중무휴)</dd></div>
     </dl>
@@ -1253,9 +1337,9 @@
 
 <!-- 데스크톱 빠른 상담 -->
 <aside class="quickbar" aria-label="빠른 상담">
-  <a class="qb-btn qb-btn--call" href="tel:010-6615-4438" aria-label="전화 상담">
+  <button class="qb-btn qb-btn--call" type="button" data-call-open aria-label="전화 상담" title="전화 상담">
     <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor"><path d="M6.6 3.8h2.9c.4 0 .8.3.9.7l.9 3.2c.1.4 0 .8-.4 1l-1.7 1.1c1 2 2.6 3.6 4.6 4.6l1.1-1.7c.2-.4.6-.5 1-.4l3.2.9c.4.1.7.5.7.9V17c0 .6-.5 1.1-1.1 1.1C10.8 18.1 5.9 13.2 5.5 4.9c0-.6.5-1.1 1.1-1.1z"/></svg>
-  </a>
+  </button>
   <a class="qb-btn" href="https://pf.kakao.com/_IplDX" target="_blank" rel="noopener noreferrer" aria-label="카카오톡 채널 상담">
     <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor"><path d="M12 3.6c-4.7 0-8.5 3-8.5 6.8 0 2.4 1.4 4.5 3.6 5.8l-.9 3.3c-.1.4.3.7.7.5l3.9-2.4c.4 0 .8.1 1.2.1 4.7 0 8.5-3 8.5-6.8S16.7 3.6 12 3.6z"/></svg>
   </a>
@@ -1269,10 +1353,10 @@
 
 <!-- 모바일 하단 바 -->
 <nav class="mobar" aria-label="빠른 문의">
-  <a class="mobar-call" href="tel:010-6615-4438">
+  <button class="mobar-call" type="button" data-call-open>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.8h2.9c.4 0 .8.3.9.7l.9 3.2c.1.4 0 .8-.4 1l-1.7 1.1c1 2 2.6 3.6 4.6 4.6l1.1-1.7c.2-.4.6-.5 1-.4l3.2.9c.4.1.7.5.7.9V17c0 .6-.5 1.1-1.1 1.1C10.8 18.1 5.9 13.2 5.5 4.9c0-.6.5-1.1 1.1-1.1z"/></svg>
-    <span>전화 문의</span>
-  </a>
+    <span>전화 상담</span>
+  </button>
   <a class="mobar-kakao" href="https://pf.kakao.com/_IplDX" target="_blank" rel="noopener noreferrer">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6c-4.7 0-8.5 3-8.5 6.8 0 2.4 1.4 4.5 3.6 5.8l-.9 3.3c-.1.4.3.7.7.5l3.9-2.4c.4 0 .8.1 1.2.1 4.7 0 8.5-3 8.5-6.8S16.7 3.6 12 3.6z"/></svg>
     <span>카카오톡 상담</span>
@@ -1296,6 +1380,29 @@
     <button class="lb-nav" id="lbNext" type="button" aria-label="다음 카드">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>
     </button>
+  </div>
+</div>
+
+<!-- 전화 상담 모달 -->
+<div class="cm" id="callModal" role="dialog" aria-modal="true" aria-labelledby="callModalTitle" aria-describedby="callModalDesc" hidden>
+  <div class="cm-card">
+    <button class="cm-close" id="callModalClose" type="button" aria-label="닫기">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <span class="cm-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.6 3.8h2.9c.4 0 .8.3.9.7l.9 3.2c.1.4 0 .8-.4 1l-1.7 1.1c1 2 2.6 3.6 4.6 4.6l1.1-1.7c.2-.4.6-.5 1-.4l3.2.9c.4.1.7.5.7.9V17c0 .6-.5 1.1-1.1 1.1C10.8 18.1 5.9 13.2 5.5 4.9c0-.6.5-1.1 1.1-1.1z"/></svg></span>
+    <h2 class="cm-title" id="callModalTitle">전화 상담</h2>
+    <p class="cm-desc" id="callModalDesc">부담 없이 편하게 전화 주세요.<br>작업 중이면 확인 후 바로 회신드립니다.</p>
+    <p class="cm-num" id="callModalNum"></p>
+    <div class="cm-actions">
+      <a class="cm-btn cm-btn--call" id="callModalDial">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.8h2.9c.4 0 .8.3.9.7l.9 3.2c.1.4 0 .8-.4 1l-1.7 1.1c1 2 2.6 3.6 4.6 4.6l1.1-1.7c.2-.4.6-.5 1-.4l3.2.9c.4.1.7.5.7.9V17c0 .6-.5 1.1-1.1 1.1C10.8 18.1 5.9 13.2 5.5 4.9c0-.6.5-1.1 1.1-1.1z"/></svg>
+        <span>바로 전화 걸기</span>
+      </a>
+      <button class="cm-btn cm-btn--copy" id="callModalCopy" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.8a2.3 2.3 0 0 0-2.3-2.3H6.8a2.3 2.3 0 0 0-2.3 2.3v6.4a2.3 2.3 0 0 0 2.3 2.3h1.7"/></svg>
+        <span id="callModalCopyText">번호 복사</span>
+      </button>
+    </div>
   </div>
 </div>
 
@@ -1485,6 +1592,103 @@
   setTimeout(function(){
     if(!fired){ items.forEach(function(el){ el.classList.add('in'); }); }
   }, 2500);
+})();
+
+(function(){
+  var TEL_PARTS = ['010', '6615', '4438'];
+  var TEL = TEL_PARTS.join('-');
+  var TEL_URI = 'tel:' + TEL_PARTS.join('');
+  var modal = document.getElementById('callModal');
+  if(!modal) return;
+  var closeBtn = document.getElementById('callModalClose');
+  var numEl = document.getElementById('callModalNum');
+  var dial = document.getElementById('callModalDial');
+  var copyBtn = document.getElementById('callModalCopy');
+  var copyText = document.getElementById('callModalCopyText');
+  var lastFocus = null, hideTimer = null, copyTimer = null, isOpen = false;
+
+  function resetCopy(){
+    if(copyTimer){ clearTimeout(copyTimer); copyTimer = null; }
+    copyBtn.classList.remove('copied');
+    copyText.textContent = '번호 복사';
+  }
+  function openModal(){
+    if(isOpen) return;
+    isOpen = true;
+    if(hideTimer){ clearTimeout(hideTimer); hideTimer = null; }
+    lastFocus = document.activeElement;
+    numEl.textContent = TEL;
+    dial.setAttribute('href', TEL_URI);
+    resetCopy();
+    modal.hidden = false;
+    document.documentElement.classList.add('cm-open');
+    window.requestAnimationFrame(function(){
+      window.requestAnimationFrame(function(){ modal.classList.add('open'); });
+    });
+    try{ closeBtn.focus({preventScroll:true}); }catch(e){ closeBtn.focus(); }
+  }
+  function closeModal(){
+    if(!isOpen) return;
+    isOpen = false;
+    modal.classList.remove('open');
+    document.documentElement.classList.remove('cm-open');
+    hideTimer = setTimeout(function(){
+      modal.hidden = true; hideTimer = null;
+      numEl.textContent = '';
+      dial.removeAttribute('href');
+      resetCopy();
+    }, 210);
+    if(lastFocus && lastFocus.focus){
+      try{ lastFocus.focus({preventScroll:true}); }catch(e){ lastFocus.focus(); }
+    }
+  }
+  function showCopied(msg){
+    copyBtn.classList.add('copied');
+    copyText.textContent = msg;
+    if(copyTimer) clearTimeout(copyTimer);
+    copyTimer = setTimeout(resetCopy, 1500);
+  }
+  function legacyCopy(){
+    var ta = document.createElement('textarea');
+    ta.value = TEL;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+    document.body.removeChild(ta);
+    if(ok){ showCopied('복사됐어요'); }
+    else { showCopied('길게 눌러 복사해 주세요'); }
+  }
+  function doCopy(){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(TEL).then(function(){ showCopied('복사됐어요'); }, legacyCopy);
+    } else {
+      legacyCopy();
+    }
+  }
+
+  document.addEventListener('click', function(e){
+    var t = e.target && e.target.closest ? e.target.closest('[data-call-open]') : null;
+    if(t){ e.preventDefault(); openModal(); }
+  });
+  closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', function(e){ if(e.target === modal) closeModal(); });
+  copyBtn.addEventListener('click', doCopy);
+  document.addEventListener('keydown', function(e){
+    if(!isOpen) return;
+    if(e.key === 'Escape'){ closeModal(); return; }
+    if(e.key === 'Tab'){
+      var f = [closeBtn, dial, copyBtn];
+      var cur = f.indexOf(document.activeElement);
+      if(e.shiftKey){
+        if(cur <= 0){ e.preventDefault(); f[f.length - 1].focus(); }
+      } else {
+        if(cur === -1 || cur === f.length - 1){ e.preventDefault(); f[0].focus(); }
+      }
+    }
+  });
 })();
 </script>
 </body>
