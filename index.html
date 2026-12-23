@@ -416,6 +416,53 @@
     .result-facts strong{font-size:1.05rem}
     .result-facts span{text-align:right}
   }
+  /* 실제 현장 영상 2개 (세척 중 배출 → 세척 후 맑아진 물) */
+  .result-videos{display:flex;flex-direction:column;justify-content:center;min-width:0}
+  .vpair{display:flex;align-items:center;gap:10px}
+  .vitem{margin:0;min-width:0;flex:1 1 0}
+  .vframe{aspect-ratio:9/16;border-radius:20px;background:#0B1220}
+  .vframe video{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit;background:#0B1220}
+  .vbadge{
+    position:absolute;left:10px;top:10px;display:inline-flex;align-items:center;gap:6px;
+    padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.2;
+    letter-spacing:-0.01em;color:#fff;white-space:nowrap;pointer-events:none;
+    box-shadow:0 10px 22px -12px rgba(2,16,40,.55);
+  }
+  .vbadge i{display:block;width:7px;height:7px;border-radius:50%;flex:0 0 auto;background:currentColor}
+  .vbadge--before{background:rgba(15,23,42,.86);color:#fff;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+  .vbadge--before i{background:#F59E0B}
+  .vbadge--after{background:var(--sky-500);color:#fff}
+  .vbadge--after i{background:#BAE0FF}
+  .varrow{
+    flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--sky-500);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 10px 20px -12px rgba(2,132,199,.7);
+  }
+  .varrow svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .vcap{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:6px;
+    margin-top:9px;padding:0 2px;font-size:12.5px;font-weight:600;color:var(--ink-2);
+    line-height:1.45;letter-spacing:-0.012em;
+  }
+  .vcap span{min-width:0}
+  .vcap em{
+    flex:0 0 auto;font-style:normal;font-size:11.5px;font-weight:600;color:var(--sky-600);
+    background:var(--ice);border-radius:999px;padding:1px 7px;line-height:1.55;white-space:nowrap;
+  }
+  .vnote{
+    display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+    margin-top:14px;padding:0 4px;
+    font-size:14.5px;font-weight:700;color:var(--ink);letter-spacing:-0.015em;
+  }
+  .vnote span{font-size:12px;font-weight:500;color:var(--ink-3);letter-spacing:-0.005em;white-space:nowrap}
+  @media(max-width:899px){
+    .vbadge{font-size:11px;padding:5px 8px;gap:5px}
+    .vcap{font-size:12px}
+  }
+  @media(max-width:640px){
+    .vframe{border-radius:16px}
+    .varrow{display:none}
+  }
 
   /* ── price ──────────────────────────────── */
   .price-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:28px;align-items:stretch}
@@ -699,13 +746,6 @@
   .foot-call{border:0;background:none;padding:0;font:inherit;line-height:inherit;color:var(--sky-700);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--sky-300)}
   .foot-call:hover{color:var(--sky-600);text-decoration-color:var(--sky-500)}
   .foot-bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-top:22px}
-  .foot-badges{display:flex;flex-wrap:wrap;gap:8px}
-  .foot-badges span{
-    display:inline-flex;align-items:center;gap:6px;
-    padding:6px 12px;background:#fff;border:1px solid var(--sky-200);border-radius:999px;
-    font-size:12px;font-weight:600;color:var(--sky-700);letter-spacing:-0.01em;
-  }
-  .foot-badges svg{width:13px;height:13px;fill:none;stroke:var(--sky-500);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
   .foot-links{display:flex;flex-wrap:wrap;gap:8px 20px}
   .foot-links a{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--sky-700)}
   .foot-links a:hover{color:var(--sky-600)}
@@ -1002,12 +1042,30 @@
           </button>
           <figcaption>세척 전·후 배관 속 비교 <span>눌러서 크게 보기</span></figcaption>
         </figure>
-        <figure class="result-item">
-          <div class="result-frame">
-            <img src="assets/photo-rust.webp" width="1080" height="810" loading="lazy" alt="배출통에 받아낸 녹물과 찌꺼기">
+        <div class="result-videos">
+          <div class="vpair">
+            <figure class="vitem">
+              <div class="result-frame vframe">
+                <video controls muted loop playsinline preload="metadata" poster="assets/result-flush-rust-poster.webp" width="540" height="960" aria-label="세척 중 녹물과 찌꺼기가 투명 배출통에 차오르는 실제 현장 영상">
+                  <source src="assets/result-flush-rust.mp4" type="video/mp4">
+                </video>
+                <span class="vbadge vbadge--before"><i aria-hidden="true"></i>세척 중 · 배출</span>
+              </div>
+              <figcaption class="vcap"><span>녹물·찌꺼기가 배출통으로 쏟아지는 순간</span><em>9초</em></figcaption>
+            </figure>
+            <span class="varrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+            <figure class="vitem">
+              <div class="result-frame vframe">
+                <video controls muted loop playsinline preload="metadata" poster="assets/result-flush-clear-poster.webp" width="540" height="960" aria-label="세척 후 맑아진 물이 투명 배출통에 차오르는 실제 현장 영상">
+                  <source src="assets/result-flush-clear.mp4" type="video/mp4">
+                </video>
+                <span class="vbadge vbadge--after"><i aria-hidden="true"></i>세척 후 · 맑아진 물</span>
+              </div>
+              <figcaption class="vcap"><span>녹물이 빠진 맑은 물이 차오르는 모습</span><em>4초</em></figcaption>
+            </figure>
           </div>
-          <figcaption>세척 중 배출</figcaption>
-        </figure>
+          <p class="vnote">실제 세척 현장 영상입니다. <span>음소거 · 탭해서 재생</span></p>
+        </div>
       </div>
       <ul class="result-facts rv">
         <li><strong>약 <em>2시간</em> 내외</strong><span>일반 가정 기준 소요 시간</span></li>
@@ -1211,9 +1269,9 @@
           </button>
         </li>
         <li class="gcard">
-          <button class="gbtn lightbox-btn" type="button" data-src="assets/guide-08.webp" data-title="채팅 상담 안내" data-alt="채팅 상담 안내 카드뉴스 — 매일 09:00~21:00 연중무휴">
-            <span class="gframe"><img src="assets/guide-08.webp" width="900" height="900" loading="lazy" alt="채팅 상담 안내 카드뉴스 — 매일 09:00~21:00 연중무휴"></span>
-            <span class="gt">채팅 상담 안내</span>
+          <button class="gbtn lightbox-btn" type="button" data-src="assets/guide-08.webp" data-title="전화를 못 받더라도 꼭 다시 연락드립니다" data-alt="전화를 못 받더라도 꼭 다시 연락드립니다 카드뉴스 — 채팅·카카오톡 문의, 문자 메시지, 최대한 빠른 회신">
+            <span class="gframe"><img src="assets/guide-08.webp" width="900" height="900" loading="lazy" alt="전화를 못 받더라도 꼭 다시 연락드립니다 카드뉴스 — 채팅·카카오톡 문의, 문자 메시지, 최대한 빠른 회신"></span>
+            <span class="gt">전화를 못 받더라도 꼭 다시 연락드립니다</span>
           </button>
         </li>
       </ul>
@@ -1316,15 +1374,7 @@
     </dl>
 
     <div class="foot-bottom">
-      <div class="foot-badges">
-        <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>당근 사업자인증</span>
-        <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>카카오 비즈니스 채널 인증</span>
-      </div>
       <div class="foot-links">
-        <a href="https://www.instagram.com/onsu__goodday/" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.7"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>
-          <span>인스타그램 @onsu__goodday</span>
-        </a>
         <a href="https://pf.kakao.com/_IplDX" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor"><path d="M12 3.6c-4.7 0-8.5 3-8.5 6.8 0 2.4 1.4 4.5 3.6 5.8l-.9 3.3c-.1.4.3.7.7.5l3.9-2.4c.4 0 .8.1 1.2.1 4.7 0 8.5-3 8.5-6.8S16.7 3.6 12 3.6z"/></svg>
           <span>카카오톡 채널</span>
