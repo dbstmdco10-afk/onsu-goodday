@@ -93,9 +93,10 @@
     --max:1180px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:clip}
   body{
     margin:0;
+    overflow-x:clip;
     background:var(--white);
     color:var(--ink);
     font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
@@ -114,6 +115,23 @@
   .wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 24px}
   @media(min-width:960px){ .wrap{padding:0 32px} }
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+  /* ── scroll progress ────────────────────── */
+  .scroll-progress{
+    position:fixed;left:0;right:0;top:0;height:3px;z-index:900;
+    pointer-events:none;background:transparent;
+  }
+  .scroll-progress__bar{
+    display:block;width:100%;height:100%;
+    background:linear-gradient(90deg,#0EA5E9 0%,#2563EB 100%);
+    transform-origin:0 50%;transform:scaleX(0);
+    border-radius:0 2px 2px 0;
+    box-shadow:0 0 10px rgba(14,165,233,.55);
+    will-change:transform;
+  }
+
+  /* ── count-up digits ────────────────────── */
+  .cnt{display:inline-block;font-variant-numeric:tabular-nums}
 
   /* ── type ───────────────────────────────── */
   h1,h2,h3{font-weight:700;letter-spacing:-0.03em;word-break:keep-all}
@@ -228,9 +246,38 @@
     min-height:clamp(560px,46vw,660px);
     display:flex;align-items:center;
   }
-  .hero-media{position:absolute;inset:0}
+  .hero-media{position:absolute;inset:0;overflow:hidden}
   .hero-media img{
     width:100%;height:100%;object-fit:cover;object-position:center right;
+    transform-origin:50% 40%;
+  }
+  /* 히어로 배경 은은한 물결 리플 쉬머 */
+  .hero-ripple{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+  .hero-ripple::before,.hero-ripple::after{
+    content:"";position:absolute;border-radius:50%;pointer-events:none;
+    will-change:transform,opacity;
+  }
+  .hero-ripple::before{
+    width:78%;aspect-ratio:1;right:-14%;top:-34%;
+    background:radial-gradient(closest-side,rgba(186,224,255,.42) 0%,rgba(125,211,252,.24) 42%,rgba(125,211,252,0) 72%);
+  }
+  .hero-ripple::after{
+    width:58%;aspect-ratio:1;right:2%;bottom:-38%;
+    background:radial-gradient(closest-side,rgba(255,255,255,.6) 0%,rgba(186,224,255,.3) 44%,rgba(186,224,255,0) 74%);
+  }
+  @media(prefers-reduced-motion:no-preference){
+    .hero-ripple::before{animation:heroRippleA 13s ease-in-out infinite alternate}
+    .hero-ripple::after{animation:heroRippleB 17s ease-in-out infinite alternate}
+  }
+  @keyframes heroRippleA{
+    0%{transform:translate3d(0,0,0) scale(.94);opacity:.55}
+    50%{opacity:.9}
+    100%{transform:translate3d(-5%,4%,0) scale(1.1);opacity:.6}
+  }
+  @keyframes heroRippleB{
+    0%{transform:translate3d(0,0,0) scale(1.04);opacity:.45}
+    50%{opacity:.8}
+    100%{transform:translate3d(4%,-5%,0) scale(.92);opacity:.5}
   }
   .hero-veil{
     position:absolute;inset:0;pointer-events:none;
@@ -534,6 +581,7 @@
     font-variant-numeric:tabular-nums;
   }
   .calc-amount small{font-size:1.1rem;font-weight:600;letter-spacing:-0.01em;color:rgba(255,255,255,.88)}
+  .calc-amount #calcNum{display:inline-block;will-change:transform}
   .calc-detail{margin-top:8px;font-size:13.5px;color:rgba(255,255,255,.86)}
   .calc-link{
     display:flex;align-items:center;justify-content:center;gap:8px;
@@ -887,19 +935,143 @@
     .cm-num{font-size:clamp(1.7rem,8.4vw,2.1rem);padding:14px 8px}
   }
 
-  /* ── reveal ─────────────────────────────── */
+  /* ── before / after compare slider ──────── */
+  .ba{position:relative}
+  .ba-frame{
+    user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:ew-resize;
+  }
+  .ba-art{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+  .ba-before{position:absolute;inset:0;overflow:hidden;clip-path:inset(0 50% 0 0)}
+  .ba-tag{
+    position:absolute;top:12px;z-index:3;display:inline-flex;align-items:center;gap:6px;
+    padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.2;
+    letter-spacing:-0.01em;color:#fff;white-space:nowrap;pointer-events:none;
+    box-shadow:0 10px 22px -12px rgba(2,16,40,.55);
+  }
+  .ba-tag i{display:block;width:7px;height:7px;border-radius:50%;flex:0 0 auto}
+  .ba-tag--before{left:12px;background:rgba(15,23,42,.86);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+  .ba-tag--before i{background:#F59E0B}
+  .ba-tag--after{right:12px;background:var(--sky-500)}
+  .ba-tag--after i{background:#BAE0FF}
+  .ba-handle{
+    position:absolute;top:0;bottom:0;left:50%;width:48px;margin-left:-24px;z-index:4;
+    display:flex;align-items:center;justify-content:center;
+    cursor:ew-resize;touch-action:none;outline:none;
+    background:none;border:0;padding:0;
+  }
+  .ba-line{
+    position:absolute;top:0;bottom:0;left:50%;width:3px;margin-left:-1.5px;
+    background:linear-gradient(180deg,rgba(255,255,255,.9),#fff 50%,rgba(255,255,255,.9));
+    box-shadow:0 0 0 1px rgba(2,132,199,.3),0 0 14px rgba(14,165,233,.6);
+  }
+  .ba-knob{
+    position:relative;width:48px;height:48px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,#38BDF8 0%,#0EA5E9 46%,#2563EB 100%);
+    border:3px solid #fff;color:#fff;
+    box-shadow:0 12px 26px -10px rgba(2,132,199,.78),0 0 0 1px rgba(14,165,233,.25);
+    transition:transform .18s ease;
+  }
+  .ba-knob svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .ba-knob::after{
+    content:"";position:absolute;inset:-9px;border-radius:50%;
+    border:2px solid rgba(14,165,233,.55);pointer-events:none;
+  }
   @media(prefers-reduced-motion:no-preference){
-    .rv{opacity:0;transform:translateY(14px);transition:opacity .7s cubic-bezier(.22,.61,.36,1),transform .7s cubic-bezier(.22,.61,.36,1)}
-    .rv.in{opacity:1;transform:none}
-    html.no-anim .rv{opacity:1;transform:none}
+    .ba-knob::after{animation:baPing 2.6s cubic-bezier(0.22,1,0.36,1) 4}
+  }
+  @keyframes baPing{
+    0%{transform:scale(.72);opacity:.85}
+    70%,100%{transform:scale(1.38);opacity:0}
+  }
+  .ba-frame:hover .ba-knob,.ba-frame.dragging .ba-knob,.ba-handle:focus-visible .ba-knob{transform:scale(1.07)}
+  .ba-handle:focus-visible .ba-knob{box-shadow:0 0 0 3px var(--sky-200),0 12px 26px -10px rgba(2,132,199,.78)}
+  .ba-frame:hover{border-color:var(--sky-300)}
+  @media(max-width:640px){
+    .ba-tag{font-size:11px;padding:5px 9px;gap:5px;top:10px}
+    .ba-tag--before{left:9px}
+    .ba-tag--after{right:9px}
+    .ba-handle{width:44px;margin-left:-22px}
+    .ba-knob{width:44px;height:44px}
+    .ba-knob svg{width:20px;height:20px}
+  }
+
+  /* ── calc toast ─────────────────────────── */
+  .toast{
+    position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));z-index:260;
+    display:flex;align-items:center;gap:9px;
+    width:max-content;max-width:calc(100vw - 24px);
+    padding:13px 18px;border-radius:18px;
+    background:rgba(15,23,42,.92);color:#fff;
+    font-size:14px;font-weight:700;letter-spacing:-0.015em;line-height:1.4;text-align:left;
+    box-shadow:0 20px 44px -18px rgba(2,40,80,.6),0 0 0 1px rgba(186,224,255,.28);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    opacity:0;transform:translate(-50%,14px) scale(.96);
+    transition:opacity .26s ease,transform .34s cubic-bezier(0.22,1,0.36,1);
+    pointer-events:none;
+  }
+  .toast[hidden]{display:none}
+  .toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+  .toast svg{width:17px;height:17px;flex:0 0 auto;fill:none;stroke:#7DD3FC;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  @media(min-width:900px){ .toast{bottom:30px} }
+  @media(max-width:420px){ .toast{font-size:13px;padding:12px 15px;border-radius:16px} }
+
+  /* ── shimmer / hover float ──────────────── */
+  .btn--sky,.btn--white,.calc-link,.mobar-call,.cm-btn--call{position:relative;overflow:hidden}
+  .btn--sky::after,.btn--white::after,.calc-link::after,.mobar-call::after,.cm-btn--call::after,.trustbar::after{
+    content:"";position:absolute;top:0;bottom:0;left:-70%;width:42%;
+    pointer-events:none;transform:translateX(-130%) skewX(-18deg);
+    transition:transform .7s cubic-bezier(0.22,1,0.36,1);
+    background:linear-gradient(105deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.42) 50%,rgba(255,255,255,0) 100%);
+  }
+  .btn--white::after,.calc-link::after{
+    background:linear-gradient(105deg,rgba(14,165,233,0) 0%,rgba(14,165,233,.2) 50%,rgba(14,165,233,0) 100%);
+  }
+  .btn--sky:hover::after,.btn--white:hover::after,.calc-link:hover::after,.mobar-call:hover::after,.cm-btn--call:hover::after,.trustbar:hover::after{
+    transform:translateX(380%) skewX(-18deg);
+  }
+  .trustbar{position:relative;overflow:hidden}
+  .trustbar li{position:relative;z-index:1}
+  .trustbar::after{background:linear-gradient(105deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.3) 50%,rgba(255,255,255,0) 100%)}
+
+  .svc-card:hover{transform:translateY(-5px);box-shadow:0 30px 58px -28px rgba(14,165,233,.42)}
+  .rules li{transition:transform .3s cubic-bezier(0.22,1,0.36,1),box-shadow .3s ease,border-color .3s ease}
+  .rules li:hover{transform:translateY(-5px);border-color:var(--sky-200);box-shadow:0 30px 56px -30px rgba(14,165,233,.45)}
+  .psteps li{transition:transform .3s cubic-bezier(0.22,1,0.36,1),box-shadow .3s ease,border-color .3s ease}
+  .psteps li:hover{transform:translateY(-5px);border-color:var(--sky-200);box-shadow:0 26px 46px -30px rgba(14,165,233,.42)}
+  .gbtn:hover .gframe{transform:translateY(-5px);box-shadow:0 26px 44px -26px rgba(14,165,233,.55)}
+  .result-frame{transition:transform .3s cubic-bezier(0.22,1,0.36,1),border-color .25s ease,box-shadow .3s ease}
+  .result-btn:hover .result-frame,.vitem:hover .vframe{transform:translateY(-5px);box-shadow:0 26px 46px -26px rgba(14,165,233,.5)}
+  .ba-frame:hover{box-shadow:0 26px 46px -26px rgba(14,165,233,.5)}
+
+  /* ── reveal ─────────────────────────────── */
+  @keyframes rvIn{
+    from{opacity:0;transform:translate3d(0,34px,0)}
+    to{opacity:1;transform:translate3d(0,0,0)}
+  }
+  .hero-copy > .hrv{--hd:0ms}
+  .hero-copy > .hrv:nth-child(2){--hd:100ms}
+  .hero-copy > .hrv:nth-child(3){--hd:200ms}
+  .hero-copy > .hrv:nth-child(4){--hd:300ms}
+  .hero-copy > .hrv:nth-child(5){--hd:400ms}
+  @media(prefers-reduced-motion:no-preference){
+    .hrv{animation:rvIn .75s cubic-bezier(0.22,1,0.36,1) backwards;animation-delay:var(--hd,0ms)}
+    .rv{opacity:0}
+    .rv.in{opacity:1;animation:rvIn .75s cubic-bezier(0.22,1,0.36,1) backwards;animation-delay:var(--d,0ms)}
+    html.no-anim .rv{opacity:1;animation:none}
   }
   @media(prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
-    .result-frame img,.gframe img,.svc-card,.gframe{transition:none}
+    .result-frame img,.gframe img,.svc-card,.gframe,.result-frame,.rules li,.psteps li,.ba-knob{transition:none}
+    .hero-ripple{display:none}
+    .ba-knob::after{animation:none !important}
+    .btn--sky::after,.btn--white::after,.calc-link::after,.mobar-call::after,.cm-btn--call::after,.trustbar::after{display:none}
   }
 </style>
 </head>
 <body>
+
+<div class="scroll-progress" aria-hidden="true"><span class="scroll-progress__bar" id="scrollProgressBar"></span></div>
 
 <header class="site-head" id="siteHead">
   <div class="head-in">
@@ -938,19 +1110,20 @@
   <section class="hero" aria-label="온수좋은날 소개">
     <div class="hero-media">
       <img src="assets/hero-sky.webp" width="1600" height="900" fetchpriority="high" alt="밝은 욕실 세면대의 크롬 수전에서 맑은 물이 흐르는 대표 연출 이미지">
+      <span class="hero-ripple" aria-hidden="true"></span>
       <span class="hero-cap">대표 연출 이미지</span>
     </div>
     <div class="hero-veil" aria-hidden="true"></div>
     <div class="hero-inner">
       <div class="hero-copy">
-        <p class="hero-kicker">
+        <p class="hero-kicker hrv">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c3.6 4.2 5.5 7.2 5.5 10a5.5 5.5 0 0 1-11 0c0-2.8 1.9-5.8 5.5-10z"/></svg>
           <span>온수좋은날 · 수도권 수도·난방 세척</span>
         </p>
-        <h1>우리 가족이 먹고 씻는 물,<br><span class="hl">배관 속부터</span> 깔끔하게</h1>
-        <p class="hero-sub"><em>추가금 없는 평형별 정찰제</em> · 수도권 전지역 방문</p>
-        <p class="hero-desc">특수장비를 갖춘 직영팀이 직접 방문해 배관 안쪽까지 씻어냅니다. 안내한 금액 그대로, 추가금 없이 진행합니다.</p>
-        <div class="hero-actions">
+        <h1 class="hrv">우리 가족이 먹고 씻는 물,<br><span class="hl">배관 속부터</span> 깔끔하게</h1>
+        <p class="hero-sub hrv"><em>추가금 없는 평형별 정찰제</em> · 수도권 전지역 방문</p>
+        <p class="hero-desc hrv">특수장비를 갖춘 직영팀이 직접 방문해 배관 안쪽까지 씻어냅니다. 안내한 금액 그대로, 추가금 없이 진행합니다.</p>
+        <div class="hero-actions hrv">
           <a class="btn btn--sky" href="https://pf.kakao.com/_IplDX" target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor"><path d="M12 3.6c-4.7 0-8.5 3-8.5 6.8 0 2.4 1.4 4.5 3.6 5.8l-.9 3.3c-.1.4.3.7.7.5l3.9-2.4c.4 0 .8.1 1.2.1 4.7 0 8.5-3 8.5-6.8S16.7 3.6 12 3.6z"/></svg>
             <span>카카오톡 상담</span>
@@ -967,7 +1140,7 @@
   <!-- 플로팅 신뢰 바 -->
   <section class="trustwrap" aria-label="운영 정보">
     <div class="wrap">
-      <ul class="trustbar">
+      <ul class="trustbar rv">
         <li>
           <span class="trust-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.6" r="3"/><path d="M3.6 19.2c.5-3 2.8-4.9 5.4-4.9s4.9 1.9 5.4 4.9"/><circle cx="17.2" cy="9.6" r="2.2"/><path d="M15.9 14.5c2.2.3 3.9 1.7 4.4 4.1"/></svg></span>
           <span>직영팀 직접 시공</span>
@@ -997,14 +1170,14 @@
         <h2>무엇을 <span class="hl">세척</span>하나요</h2>
         <p class="lead">수도배관과 난방배관, 필요한 곳만 골라서 세척하거나 한 번에 함께 맡기실 수 있습니다.</p>
       </div>
-      <div class="svc-grid rv">
+      <div class="svc-grid" data-stagger="80">
         <article class="svc-card">
           <span class="svc-ic" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M12 3.5c3.6 4.2 5.5 7.2 5.5 10a5.5 5.5 0 0 1-11 0c0-2.8 1.9-5.8 5.5-10z"/><path d="M9.2 14.4c.5 1.3 1.5 2 2.8 2.1"/></svg>
           </span>
           <h3>수도배관 세척</h3>
           <p>수도계량기에서 수전까지. 물과 공기를 순환시켜 배관 안 녹과 스케일을 밀어냅니다. 첫 물에서 냄새나 변색이 느껴진다면 점검이 필요한 때입니다.</p>
-          <p class="svc-price"><span>35평 이하</span><strong>15만 원</strong></p>
+          <p class="svc-price"><span>35평 이하</span><strong><span class="cnt" data-count="15">15</span>만 원</strong></p>
         </article>
         <article class="svc-card">
           <span class="svc-ic" aria-hidden="true">
@@ -1012,7 +1185,7 @@
           </span>
           <h3>난방배관 세척</h3>
           <p>분배기에서 각 방 배관까지. 특수장비로 순환 세척해 막힌 흐름을 정리합니다. 방마다 온도가 다르다면 배관 안 슬러지를 의심해 보세요.</p>
-          <p class="svc-price"><span>35평 이하</span><strong>15만 원</strong></p>
+          <p class="svc-price"><span>35평 이하</span><strong><span class="cnt" data-count="15">15</span>만 원</strong></p>
         </article>
         <article class="svc-card">
           <span class="svc-ic" aria-hidden="true">
@@ -1020,7 +1193,7 @@
           </span>
           <h3>수도·난방 동시 케어</h3>
           <p>한 번의 방문으로 수도배관과 난방배관을 함께 세척합니다. 출장을 따로 잡을 필요 없고, 함께 진행하면 비용도 더 합리적입니다.</p>
-          <p class="svc-price"><span>35평 이하</span><strong>20만 원</strong></p>
+          <p class="svc-price"><span>35평 이하</span><strong><span class="cnt" data-count="20">20</span>만 원</strong></p>
         </article>
       </div>
     </div>
@@ -1033,15 +1206,137 @@
         <h2>세척 결과, <span class="hl">눈으로 확인</span>하세요</h2>
         <p class="lead">눈에는 맑아 보여도 오래 쓴 배관 안쪽에는 녹과 스케일이 쌓여 있습니다. 물과 공기를 적정 수압으로 순환시켜 밀어내고, 배출된 물을 그대로 보여드립니다.</p>
       </div>
-      <div class="result-grid rv">
+      <div class="result-grid" data-stagger="90">
         <figure class="result-item">
-          <button class="result-btn lightbox-btn" type="button" data-src="assets/ba-pipe.webp" data-title="세척 전·후 배관 속 비교" data-alt="세척 전·후 배관 속 비교 카드뉴스 — 눈엔 맑아 보여도 10년 된 배관 속은 다릅니다">
-            <span class="result-frame">
-              <img src="assets/ba-pipe.webp" width="900" height="900" loading="lazy" alt="세척 전·후 배관 속 비교 카드뉴스 — 눈엔 맑아 보여도 10년 된 배관 속은 다릅니다">
-              <span class="result-zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5M10.5 8v5M8 10.5h5"/></svg></span>
-            </span>
-          </button>
-          <figcaption>세척 전·후 배관 속 비교 <span>눌러서 크게 보기</span></figcaption>
+          <div class="ba" id="baSlider">
+            <div class="result-frame ba-frame" id="baFrame">
+              <!-- 세척 후 (기본 레이어) -->
+              <svg class="ba-art" viewBox="0 0 900 900" role="img" aria-label="세척 후 배관 내부 — 맑은 물이 흐르는 깨끗한 통로 (예시 그래픽)">
+                <defs>
+                  <linearGradient id="baA-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8FBFF"/><stop offset="1" stop-color="#DFF1FF"/></linearGradient>
+                  <linearGradient id="baA-shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E2E8F0"/><stop offset=".16" stop-color="#FFFFFF"/><stop offset=".38" stop-color="#CBD5E1"/><stop offset=".62" stop-color="#F1F5F9"/><stop offset=".84" stop-color="#94A3B8"/><stop offset="1" stop-color="#64748B"/></linearGradient>
+                  <linearGradient id="baA-lumen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0F9FF"/><stop offset=".2" stop-color="#BAE0FF"/><stop offset=".42" stop-color="#7DD3FC"/><stop offset=".62" stop-color="#38BDF8"/><stop offset=".84" stop-color="#0EA5E9"/><stop offset="1" stop-color="#0284C7"/></linearGradient>
+                  <linearGradient id="baA-ring" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CBD5E1"/><stop offset=".2" stop-color="#F8FAFC"/><stop offset=".55" stop-color="#CBD5E1"/><stop offset="1" stop-color="#64748B"/></linearGradient>
+                  <radialGradient id="baA-glow" cx=".82" cy=".12" r=".7"><stop offset="0" stop-color="#7DD3FC" stop-opacity=".3"/><stop offset="1" stop-color="#7DD3FC" stop-opacity="0"/></radialGradient>
+                </defs>
+                <rect width="900" height="900" fill="url(#baA-bg)"/>
+                <rect width="900" height="900" fill="url(#baA-glow)"/>
+                <ellipse cx="450" cy="678" rx="430" ry="26" fill="#0F172A" opacity=".08"/>
+                <rect x="-40" y="250" width="980" height="400" fill="url(#baA-shell)"/>
+                <rect x="-40" y="270" width="980" height="8" fill="#FFFFFF" opacity=".7"/>
+                <rect x="-40" y="612" width="980" height="6" fill="#FFFFFF" opacity=".2"/>
+                <rect x="-40" y="312" width="980" height="276" fill="url(#baA-lumen)"/>
+                <rect x="-40" y="326" width="980" height="34" fill="#FFFFFF" opacity=".22"/>
+                <rect x="-40" y="312" width="980" height="6" fill="#FFFFFF" opacity=".85"/>
+                <rect x="-40" y="582" width="980" height="6" fill="#FFFFFF" opacity=".55"/>
+                <g fill="none" stroke="#FFFFFF" stroke-linecap="round">
+                  <path d="M-20 398 C120 374 240 422 380 398 C520 374 640 422 780 398 C840 388 890 396 920 392" stroke-width="9" opacity=".5"/>
+                  <path d="M-20 462 C110 444 230 482 370 458 C510 434 630 478 770 454 C830 444 884 452 920 448" stroke-width="6" opacity=".38"/>
+                  <path d="M-20 528 C130 508 250 544 390 520 C530 496 650 538 790 514 C846 504 892 512 920 508" stroke-width="7" opacity=".34"/>
+                </g>
+                <g fill="#FFFFFF">
+                  <circle cx="140" cy="360" r="12" opacity=".55"/>
+                  <circle cx="248" cy="520" r="8" opacity=".6"/>
+                  <circle cx="332" cy="432" r="6" opacity=".65"/>
+                  <circle cx="420" cy="556" r="5" opacity=".6"/>
+                  <circle cx="506" cy="372" r="10" opacity=".5"/>
+                  <circle cx="592" cy="498" r="13" opacity=".55"/>
+                  <circle cx="664" cy="414" r="6" opacity=".65"/>
+                  <circle cx="742" cy="556" r="8" opacity=".55"/>
+                  <circle cx="812" cy="430" r="11" opacity=".5"/>
+                  <circle cx="862" cy="342" r="6" opacity=".6"/>
+                </g>
+                <g fill="none" stroke="#FFFFFF" stroke-width="3" opacity=".8">
+                  <circle cx="196" cy="456" r="9"/>
+                  <circle cx="470" cy="452" r="12"/>
+                  <circle cx="704" cy="352" r="8"/>
+                  <circle cx="780" cy="472" r="7"/>
+                </g>
+                <g fill="#FFFFFF">
+                  <path d="M300 436 L304 450 L318 454 L304 458 L300 472 L296 458 L282 454 L296 450 Z" opacity=".85"/>
+                  <path d="M626 372 L629 382 L639 385 L629 388 L626 398 L623 388 L613 385 L623 382 Z" opacity=".8"/>
+                  <path d="M760 508 L763 518 L773 521 L763 524 L760 534 L757 524 L747 521 L757 518 Z" opacity=".75"/>
+                </g>
+                <rect x="52" y="238" width="30" height="424" rx="9" fill="url(#baA-ring)"/>
+                <rect x="818" y="238" width="30" height="424" rx="9" fill="url(#baA-ring)"/>
+                <rect x="56" y="244" width="8" height="412" rx="4" fill="#FFFFFF" opacity=".5"/>
+                <rect x="822" y="244" width="8" height="412" rx="4" fill="#FFFFFF" opacity=".5"/>
+              </svg>
+              <!-- 세척 전 (왼쪽 오버레이) -->
+              <div class="ba-before" id="baBefore">
+                <svg class="ba-art" viewBox="0 0 900 900" aria-hidden="true" focusable="false">
+                  <defs>
+                    <linearGradient id="baB-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8FBFF"/><stop offset="1" stop-color="#E3F2FF"/></linearGradient>
+                    <linearGradient id="baB-shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CBD5E1"/><stop offset=".16" stop-color="#F8FAFC"/><stop offset=".38" stop-color="#CBD5E1"/><stop offset=".62" stop-color="#94A3B8"/><stop offset=".84" stop-color="#64748B"/><stop offset="1" stop-color="#475569"/></linearGradient>
+                    <linearGradient id="baB-lumen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3F2A12"/><stop offset=".3" stop-color="#6B4218"/><stop offset=".55" stop-color="#8A5A22"/><stop offset=".8" stop-color="#5A3816"/><stop offset="1" stop-color="#33200D"/></linearGradient>
+                    <linearGradient id="baB-scale" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6B3F17"/><stop offset=".5" stop-color="#A1622A"/><stop offset="1" stop-color="#5B3413"/></linearGradient>
+                    <linearGradient id="baB-scaleB" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#5B3413"/><stop offset=".5" stop-color="#9A5A24"/><stop offset="1" stop-color="#6B3F17"/></linearGradient>
+                    <linearGradient id="baB-ring" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#94A3B8"/><stop offset=".2" stop-color="#E2E8F0"/><stop offset=".55" stop-color="#94A3B8"/><stop offset="1" stop-color="#475569"/></linearGradient>
+                    <radialGradient id="baB-glow" cx=".82" cy=".12" r=".7"><stop offset="0" stop-color="#B45309" stop-opacity=".16"/><stop offset="1" stop-color="#B45309" stop-opacity="0"/></radialGradient>
+                  </defs>
+                  <rect width="900" height="900" fill="url(#baB-bg)"/>
+                  <rect width="900" height="900" fill="url(#baB-glow)"/>
+                  <ellipse cx="450" cy="678" rx="430" ry="26" fill="#0F172A" opacity=".08"/>
+                  <rect x="-40" y="250" width="980" height="400" fill="url(#baB-shell)"/>
+                  <g opacity=".55">
+                    <ellipse cx="150" cy="264" rx="95" ry="20" fill="#9A3412"/>
+                    <ellipse cx="390" cy="640" rx="130" ry="22" fill="#B45309"/>
+                    <ellipse cx="700" cy="266" rx="110" ry="18" fill="#7C2D12"/>
+                    <ellipse cx="560" cy="258" rx="55" ry="12" fill="#D97706" opacity=".7"/>
+                    <ellipse cx="250" cy="644" rx="70" ry="14" fill="#7C2D12" opacity=".8"/>
+                  </g>
+                  <g opacity=".45">
+                    <rect x="170" y="278" width="10" height="70" rx="5" fill="#9A3412"/>
+                    <rect x="360" y="590" width="12" height="76" rx="6" fill="#7C2D12"/>
+                    <rect x="730" y="280" width="9" height="58" rx="4" fill="#9A3412"/>
+                  </g>
+                  <rect x="-40" y="270" width="980" height="8" fill="#FFFFFF" opacity=".4"/>
+                  <rect x="-40" y="312" width="980" height="276" fill="url(#baB-lumen)"/>
+                  <g fill="none" stroke="#2B1A0A" stroke-linecap="round" opacity=".35">
+                    <path d="M40 450 C150 415 230 485 350 450 C470 415 560 480 680 448 C760 428 820 452 880 440" stroke-width="10"/>
+                    <path d="M60 520 C170 490 260 546 380 512 C500 478 590 536 720 506" stroke-width="7"/>
+                  </g>
+                  <path d="M-40 300 L-40 366 C10 372 40 346 78 356 C118 366 138 394 176 380 C214 366 232 340 268 354 C304 368 322 400 362 386 C398 372 418 344 452 358 C488 372 504 400 540 384 C576 368 598 342 634 356 C670 370 690 396 726 380 C762 364 782 342 818 356 C854 370 876 392 910 376 L940 368 L940 300 Z" fill="url(#baB-scale)"/>
+                  <path d="M-40 600 L-40 540 C10 526 44 552 80 542 C118 532 140 506 178 520 C216 534 236 562 274 548 C312 534 332 508 370 522 C408 536 428 564 466 550 C504 536 526 512 564 526 C602 540 622 566 660 552 C698 538 720 514 758 528 C796 542 816 566 854 552 C888 538 912 520 940 530 L940 600 Z" fill="url(#baB-scaleB)"/>
+                  <g fill="#6B3F17">
+                    <circle cx="110" cy="374" r="12"/><circle cx="230" cy="362" r="10"/><circle cx="334" cy="394" r="14"/><circle cx="432" cy="364" r="10"/>
+                    <circle cx="506" cy="394" r="12"/><circle cx="600" cy="366" r="10"/><circle cx="706" cy="390" r="13"/><circle cx="802" cy="366" r="10"/>
+                  </g>
+                  <g fill="#7C4A1E">
+                    <circle cx="146" cy="524" r="12"/><circle cx="252" cy="548" r="11"/><circle cx="352" cy="522" r="12"/><circle cx="448" cy="552" r="13"/>
+                    <circle cx="544" cy="524" r="10"/><circle cx="642" cy="552" r="12"/><circle cx="738" cy="526" r="11"/><circle cx="844" cy="550" r="12"/>
+                  </g>
+                  <g>
+                    <circle cx="120" cy="470" r="8" fill="#B45309"/>
+                    <circle cx="196" cy="440" r="4" fill="#D97706"/>
+                    <circle cx="268" cy="480" r="9" fill="#92400E"/>
+                    <circle cx="330" cy="442" r="5" fill="#B45309"/>
+                    <circle cx="410" cy="468" r="8" fill="#7C2D12"/>
+                    <circle cx="484" cy="436" r="4" fill="#D97706"/>
+                    <circle cx="540" cy="470" r="6" fill="#92400E"/>
+                    <circle cx="610" cy="444" r="5" fill="#B45309"/>
+                    <circle cx="682" cy="470" r="9" fill="#7C2D12"/>
+                    <circle cx="760" cy="438" r="4" fill="#D97706"/>
+                    <circle cx="822" cy="468" r="6" fill="#92400E"/>
+                    <rect x="150" y="496" width="14" height="8" rx="2" fill="#92400E" opacity=".9" transform="rotate(-18 157 500)"/>
+                    <rect x="580" y="420" width="12" height="7" rx="2" fill="#B45309" opacity=".9" transform="rotate(22 586 423)"/>
+                    <rect x="706" y="508" width="13" height="7" rx="2" fill="#7C2D12" opacity=".9" transform="rotate(-12 712 511)"/>
+                  </g>
+                  <rect x="52" y="238" width="30" height="424" rx="9" fill="url(#baB-ring)"/>
+                  <rect x="818" y="238" width="30" height="424" rx="9" fill="url(#baB-ring)"/>
+                  <rect x="56" y="244" width="8" height="412" rx="4" fill="#FFFFFF" opacity=".35"/>
+                  <rect x="822" y="244" width="8" height="412" rx="4" fill="#FFFFFF" opacity=".35"/>
+                </svg>
+                <span class="ba-tag ba-tag--before"><i aria-hidden="true"></i>세척 전 (녹·스케일)</span>
+              </div>
+              <span class="ba-tag ba-tag--after"><i aria-hidden="true"></i>세척 후 (맑은 통로)</span>
+              <button class="ba-handle" id="baHandle" type="button" role="slider" aria-label="배관 내부 세척 전후 비교 위치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-orientation="horizontal">
+                <span class="ba-line" aria-hidden="true"></span>
+                <span class="ba-knob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg></span>
+              </button>
+            </div>
+          </div>
+          <figcaption>배관 내부 상태 비교 (예시 그래픽) <span>좌우로 밀어 비교</span></figcaption>
         </figure>
         <div class="result-videos">
           <div class="vpair">
@@ -1068,10 +1363,10 @@
           <p class="vnote">실제 세척 현장 영상입니다. <span>음소거 · 탭해서 재생</span></p>
         </div>
       </div>
-      <ul class="result-facts rv">
-        <li><strong>약 <em>2시간</em> 내외</strong><span>일반 가정 기준 소요 시간</span></li>
+      <ul class="result-facts" data-stagger="80">
+        <li><strong>약 <em><span class="cnt" data-count="2">2</span>시간</em> 내외</strong><span>일반 가정 기준 소요 시간</span></li>
         <li><strong>추가금 <em>0원</em></strong><span>정찰제 · 작업 중 금액 변동 없음</span></li>
-        <li><strong><em>5일</em> 책임 A/S</strong><span>작업 완료 후 이상 확인</span></li>
+        <li><strong><em><span class="cnt" data-count="5">5</span>일</em> 책임 A/S</strong><span>작업 완료 후 이상 확인</span></li>
       </ul>
     </div>
   </section>
@@ -1151,7 +1446,7 @@
         <h2>실제 <span class="hl">작업 과정</span></h2>
         <p class="lead">방문 전 통화로 증상과 배관 상태를 먼저 확인하고, 현장에서 한 번 더 확인한 뒤 작업을 시작합니다.</p>
       </div>
-      <ol class="psteps rv">
+      <ol class="psteps" data-stagger="80">
         <li>
           <h3>장비 점검 · 배관 맞춤 연결</h3>
           <p>현장 배관의 재질과 상태를 확인한 뒤, 그 배관에 맞는 피팅으로 특수장비를 연결합니다.</p>
@@ -1169,7 +1464,7 @@
           <p>세척 후 열화상 카메라로 방별 난방 열이 골고루 도는지 확인하고 현장을 정리합니다.</p>
         </li>
       </ol>
-      <div class="pphotos rv">
+      <div class="pphotos" data-stagger="80">
         <figure>
           <img src="assets/hero-work.webp" width="1000" height="750" loading="lazy" alt="난방 분배기에 세척 호스를 연결한 실제 작업 모습">
           <figcaption>분배기 세척 호스 연결</figcaption>
@@ -1194,7 +1489,7 @@
         <h2>온수좋은날 <span class="hl">운영 철칙</span></h2>
         <p class="lead">현장에서 처음부터 끝까지 같은 기준으로 일합니다.</p>
       </div>
-      <ul class="rules rv">
+      <ul class="rules" data-stagger="80">
         <li>
           <span class="rule-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.4"/></svg></span>
           <h3>정찰제 운영</h3>
@@ -1226,7 +1521,7 @@
         <h2>고객 가이드 <span class="hl">카드뉴스</span></h2>
         <p class="lead">운영 철칙부터 사후 관리까지, 카드를 눌러 크게 볼 수 있습니다.</p>
       </div>
-      <ul class="guide-grid rv" aria-label="온수좋은날 가이드 카드뉴스 8장">
+      <ul class="guide-grid" data-stagger="70" aria-label="온수좋은날 가이드 카드뉴스 8장">
         <li class="gcard">
           <button class="gbtn lightbox-btn" type="button" data-src="assets/guide-01.webp" data-title="운영 철칙 세 가지" data-alt="운영 철칙 세 가지 카드뉴스 — 정찰제 운영, 직영팀 시공, 특수장비 사용">
             <span class="gframe"><img src="assets/guide-01.webp" width="900" height="900" loading="lazy" alt="운영 철칙 세 가지 카드뉴스 — 정찰제 운영, 직영팀 시공, 특수장비 사용"></span>
@@ -1287,7 +1582,7 @@
         <h2>자주 묻는 <span class="hl">질문</span></h2>
         <p class="lead">전화 전에 궁금할 만한 내용을 모았습니다.</p>
       </div>
-      <div class="faq-list rv">
+      <div class="faq-list" data-stagger="70">
         <details class="faq">
           <summary><span class="faq-mark">Q</span><span class="faq-q">추가금이 따로 있나요?</span><span class="faq-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></summary>
           <div class="faq-a"><span class="faq-mark">A</span><p>없습니다. 면적과 시공 종류만으로 금액이 정해지는 정찰제입니다. 안내드린 금액 그대로 작업이 끝나고, 현장에서 금액이 바뀌지 않습니다.</p></div>
@@ -1457,6 +1752,12 @@
   </div>
 </div>
 
+<!-- 조건 복사 토스트 -->
+<div class="toast" id="calcToast" role="status" aria-live="polite" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.4 4.4L19 7.5"/></svg>
+  <span>조건이 복사됐어요! 카카오톡에 붙여 넣어 주세요</span>
+</div>
+
 <script>
 (function(){
   var head = document.getElementById('siteHead');
@@ -1513,13 +1814,28 @@
   var detEl = document.getElementById('calcDetail');
   var areaBtns = [].slice.call(calc.querySelectorAll('[data-area]'));
   var typeBtns = [].slice.call(calc.querySelectorAll('[data-type]'));
+  var link = calc.querySelector('.calc-link');
+  var toast = document.getElementById('calcToast');
+  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var toastTimer = null, toastHide = null, first = true;
 
+  function roll(){
+    if(reduce || !numEl || typeof numEl.animate !== 'function') return;
+    try{
+      numEl.animate([
+        { transform:'translate3d(0,0.36em,0) scale(.94)', opacity:0 },
+        { transform:'translate3d(0,0,0) scale(1)', opacity:1 }
+      ], { duration:300, easing:'cubic-bezier(0.22,1,0.36,1)' });
+    }catch(e){}
+  }
   function render(){
     var p = prices[state.area];
     numEl.textContent = p[state.type];
     detEl.textContent = p.label + ' · ' + typeNames[state.type];
     areaBtns.forEach(function(b){ b.setAttribute('aria-pressed', String(+b.getAttribute('data-area') === state.area)); });
     typeBtns.forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-type') === state.type)); });
+    if(!first) roll();
+    first = false;
   }
   areaBtns.forEach(function(b){
     b.addEventListener('click', function(){ state.area = +b.getAttribute('data-area'); render(); });
@@ -1527,6 +1843,62 @@
   typeBtns.forEach(function(b){
     b.addEventListener('click', function(){ state.type = b.getAttribute('data-type'); render(); });
   });
+
+  function conditionText(){
+    var p = prices[state.area];
+    return p.label + ' / ' + typeNames[state.type] + ' / ' + p[state.type] + '만 원';
+  }
+  function showToast(msg){
+    if(!toast) return;
+    var txt = toast.querySelector('span');
+    if(txt && msg) txt.textContent = msg;
+    if(toastTimer){ clearTimeout(toastTimer); toastTimer = null; }
+    if(toastHide){ clearTimeout(toastHide); toastHide = null; }
+    toast.hidden = false;
+    void toast.offsetWidth;
+    toast.classList.add('show');
+    toastTimer = setTimeout(function(){
+      toast.classList.remove('show');
+      toastHide = setTimeout(function(){ toast.hidden = true; toastHide = null; }, 340);
+    }, 2600);
+  }
+  function legacyCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copyText(text){
+    return new Promise(function(resolve){
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){ resolve(true); }, function(){ resolve(legacyCopy(text)); });
+      } else {
+        resolve(legacyCopy(text));
+      }
+    });
+  }
+  if(link){
+    link.addEventListener('click', function(e){
+      if(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      var url = link.getAttribute('href');
+      copyText(conditionText()).then(function(){
+        showToast('조건이 복사됐어요! 카카오톡에 붙여 넣어 주세요');
+        setTimeout(function(){
+          var w = null;
+          try{ w = window.open(url, '_blank'); }catch(err){ w = null; }
+          if(w){ try{ w.opener = null; }catch(err){} }
+          else { window.location.href = url; }
+        }, 450);
+      });
+    });
+  }
   render();
 })();
 
@@ -1620,29 +1992,204 @@
 
 (function(){
   var root = document.documentElement;
+  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  // 카드 그리드 자식들을 순차 등장(.rv + --d)으로 등록
+  [].slice.call(document.querySelectorAll('[data-stagger]')).forEach(function(box){
+    var step = parseInt(box.getAttribute('data-stagger'), 10) || 80;
+    [].slice.call(box.children).forEach(function(k, i){
+      if(k.nodeType !== 1) return;
+      k.classList.add('rv');
+      k.style.setProperty('--d', (i * step) + 'ms');
+    });
+  });
+
   var items = [].slice.call(document.querySelectorAll('.rv'));
+
+  function easeOutCubic(t){ return 1 - Math.pow(1 - t, 3); }
+  function countUp(el){
+    if(el.getAttribute('data-counted') === '1') return;
+    el.setAttribute('data-counted', '1');
+    var target = parseInt(el.getAttribute('data-count'), 10);
+    if(reduce || isNaN(target) || target === 0) return;
+    var dur = 700, start = null;
+    el.textContent = '0';
+    function step(ts){
+      if(start === null) start = ts;
+      var t = Math.min(1, (ts - start) / dur);
+      el.textContent = String(Math.round(target * easeOutCubic(t)));
+      if(t < 1){ window.requestAnimationFrame(step); }
+      else { el.textContent = String(target); }
+    }
+    window.requestAnimationFrame(step);
+  }
+  function parseTimeMs(v){
+    if(!v) return 0;
+    v = String(v);
+    if(v.indexOf('ms') > -1) return parseFloat(v) || 0;
+    return (parseFloat(v) || 0) * 1000;
+  }
+  function startCounts(el){
+    var nodes = [].slice.call(el.querySelectorAll('[data-count]'));
+    if(!nodes.length) return;
+    var delay = 0;
+    try{ delay = parseTimeMs(window.getComputedStyle(el).animationDelay); }catch(e){}
+    if(delay > 0){ window.setTimeout(function(){ nodes.forEach(countUp); }, delay + 30); }
+    else { nodes.forEach(countUp); }
+  }
+
   if(!('IntersectionObserver' in window) || !items.length){
     root.classList.add('no-anim');
     items.forEach(function(el){ el.classList.add('in'); });
+    [].slice.call(document.querySelectorAll('[data-count]')).forEach(function(el){ el.setAttribute('data-counted', '1'); });
     return;
   }
-  var fired = false;
+
+  var pending = items.slice();
+  function reveal(el){
+    if(el.classList.contains('in')) return;
+    el.classList.add('in');
+    var i = pending.indexOf(el);
+    if(i > -1) pending.splice(i, 1);
+    startCounts(el);
+  }
+  function sweep(){
+    if(!pending.length) return;
+    var vh = window.innerHeight || root.clientHeight;
+    for(var i = pending.length - 1; i >= 0; i--){
+      var r = pending[i].getBoundingClientRect();
+      if(r.top < vh - 40 || r.bottom < 0){ reveal(pending[i]); }
+    }
+  }
   var io = new IntersectionObserver(function(entries){
     entries.forEach(function(e){
-      if(e.isIntersecting){
-        fired = true;
-        e.target.classList.add('in');
-        io.unobserve(e.target);
-      }
+      if(e.isIntersecting){ reveal(e.target); io.unobserve(e.target); }
     });
-  }, {rootMargin:'0px 0px -6% 0px', threshold:0.05});
-  items.forEach(function(el, i){
-    el.style.transitionDelay = (Math.min(i % 3, 2) * 70) + 'ms';
-    io.observe(el);
+  }, {rootMargin:'0px 0px -40px 0px', threshold:0.06});
+  items.forEach(function(el){ io.observe(el); });
+  sweep();
+  window.addEventListener('scroll', sweep, {passive:true});
+  window.addEventListener('resize', sweep, {passive:true});
+  window.addEventListener('load', sweep);
+  window.addEventListener('beforeprint', function(){ items.forEach(function(el){ reveal(el); }); });
+  window.setTimeout(sweep, 900);
+  window.setTimeout(sweep, 2600);
+})();
+
+// 상단 스크롤 진행 바
+(function(){
+  var bar = document.getElementById('scrollProgressBar');
+  if(!bar) return;
+  var ticking = false;
+  function update(){
+    ticking = false;
+    var doc = document.documentElement;
+    var max = (doc.scrollHeight || 0) - (window.innerHeight || 0);
+    var y = window.pageYOffset || doc.scrollTop || 0;
+    var p = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+    bar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+    bar.setAttribute('data-progress', Math.round(p * 100) + '%');
+  }
+  function onScroll(){
+    if(!ticking){ ticking = true; window.requestAnimationFrame(update); }
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('resize', onScroll, {passive:true});
+  window.addEventListener('load', onScroll);
+  update();
+})();
+
+// 히어로 배경 미세 패럴랙스 (PC)
+(function(){
+  var img = document.querySelector('.hero-media img');
+  var hero = document.querySelector('.hero');
+  var mq = window.matchMedia ? window.matchMedia('(min-width:900px)') : null;
+  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if(!img || !hero || reduce) return;
+  var ticking = false;
+  function update(){
+    ticking = false;
+    if(mq && !mq.matches){ img.style.transform = ''; return; }
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var h = hero.offsetHeight || 640;
+    var t = Math.max(0, Math.min(y, h));
+    var ty = t * 0.14;
+    var sc = 1.045 + (t / h) * 0.05;
+    img.style.transform = 'translate3d(0,' + ty.toFixed(2) + 'px,0) scale(' + sc.toFixed(4) + ')';
+  }
+  function onScroll(){
+    if(!ticking){ ticking = true; window.requestAnimationFrame(update); }
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('resize', onScroll, {passive:true});
+  update();
+})();
+
+// 세척 전·후 비교 슬라이더 (터치·마우스·키보드)
+(function(){
+  var frame = document.getElementById('baFrame');
+  if(!frame) return;
+  var before = document.getElementById('baBefore');
+  var handle = document.getElementById('baHandle');
+  if(!before || !handle) return;
+  var p = 50;
+  function apply(){
+    var rp = Math.round(p * 10) / 10;
+    var clip = 'inset(0 ' + (100 - rp) + '% 0 0)';
+    before.style.clipPath = clip;
+    before.style.webkitClipPath = clip;
+    handle.style.left = rp + '%';
+    handle.setAttribute('aria-valuenow', String(Math.round(rp)));
+    handle.setAttribute('aria-valuetext', '세척 전 ' + Math.round(rp) + '%, 세척 후 ' + (100 - Math.round(rp)) + '%');
+    frame.setAttribute('data-pos', String(Math.round(rp)));
+  }
+  function setFromX(clientX){
+    var r = frame.getBoundingClientRect();
+    if(r.width <= 0) return;
+    var next = ((clientX - r.left) / r.width) * 100;
+    p = Math.max(0, Math.min(100, next));
+    apply();
+  }
+  var dragging = false, activeId = null;
+  frame.addEventListener('pointerdown', function(e){
+    if(e.button !== undefined && e.button !== 0) return;
+    dragging = true;
+    activeId = e.pointerId;
+    frame.classList.add('dragging');
+    try{ frame.setPointerCapture(e.pointerId); }catch(err){}
+    setFromX(e.clientX);
   });
-  setTimeout(function(){
-    if(!fired){ items.forEach(function(el){ el.classList.add('in'); }); }
-  }, 2500);
+  frame.addEventListener('pointermove', function(e){
+    if(!dragging || (activeId !== null && e.pointerId !== activeId)) return;
+    setFromX(e.clientX);
+  });
+  function endDrag(){
+    if(!dragging) return;
+    dragging = false;
+    activeId = null;
+    frame.classList.remove('dragging');
+  }
+  frame.addEventListener('pointerup', endDrag);
+  frame.addEventListener('pointercancel', endDrag);
+  frame.addEventListener('lostpointercapture', endDrag);
+  if(!window.PointerEvent){
+    frame.addEventListener('touchstart', function(e){
+      if(e.touches.length === 1) setFromX(e.touches[0].clientX);
+    }, {passive:true});
+    frame.addEventListener('touchmove', function(e){
+      if(e.touches.length !== 1) return;
+      e.preventDefault();
+      setFromX(e.touches[0].clientX);
+    }, {passive:false});
+  }
+  handle.addEventListener('keydown', function(e){
+    var step = e.shiftKey ? 10 : 4;
+    if(e.key === 'ArrowLeft' || e.key === 'ArrowDown'){ p = Math.max(0, p - step); apply(); e.preventDefault(); }
+    else if(e.key === 'ArrowRight' || e.key === 'ArrowUp'){ p = Math.min(100, p + step); apply(); e.preventDefault(); }
+    else if(e.key === 'Home'){ p = 0; apply(); e.preventDefault(); }
+    else if(e.key === 'End'){ p = 100; apply(); e.preventDefault(); }
+  });
+  apply();
 })();
 
 (function(){
