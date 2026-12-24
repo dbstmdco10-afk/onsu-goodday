@@ -461,52 +461,132 @@
     .result-facts strong{font-size:1.05rem}
     .result-facts span{text-align:right}
   }
-  /* 실제 현장 영상 2개 (세척 중 배출 → 세척 후 맑아진 물) */
+  /* 실제 현장 영상 슬라이드 (세척 중 · 배출 ↔ 세척 후 · 맑아진 물) */
   .result-videos{display:flex;flex-direction:column;justify-content:center;min-width:0}
-  .vpair{display:flex;align-items:center;gap:10px}
-  .vitem{margin:0;min-width:0;flex:1 1 0}
-  .vframe{aspect-ratio:9/16;border-radius:20px;background:#0B1220}
-  .vframe video{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit;background:#0B1220}
-  .vbadge{
-    position:absolute;left:10px;top:10px;display:inline-flex;align-items:center;gap:6px;
-    padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.2;
-    letter-spacing:-0.01em;color:#fff;white-space:nowrap;pointer-events:none;
-    box-shadow:0 10px 22px -12px rgba(2,16,40,.55);
+  .vslider{position:relative;min-width:0}
+  .vs-viewport{
+    position:relative;width:100%;aspect-ratio:1/1;overflow:hidden;
+    border-radius:24px;border:1px solid #C9DFF3;background:#0B1220;
+    box-shadow:0 26px 54px -30px rgba(2,132,199,.42),0 10px 24px -18px rgba(2,16,40,.25);
+    touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;
   }
-  .vbadge i{display:block;width:7px;height:7px;border-radius:50%;flex:0 0 auto;background:currentColor}
-  .vbadge--before{background:rgba(15,23,42,.86);color:#fff;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-  .vbadge--before i{background:#F59E0B}
-  .vbadge--after{background:var(--sky-500);color:#fff}
-  .vbadge--after i{background:#BAE0FF}
-  .varrow{
-    flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--sky-500);color:#fff;
-    display:flex;align-items:center;justify-content:center;
-    box-shadow:0 10px 20px -12px rgba(2,132,199,.7);
+  .vs-viewport.dragging{cursor:grabbing}
+  .vs-track{display:flex;height:100%;will-change:transform;transition:transform .52s cubic-bezier(0.22,1,0.36,1)}
+  .vs-viewport.dragging .vs-track{transition:none}
+  .vs-slide{
+    flex:0 0 100%;width:100%;height:100%;margin:0;min-width:0;
+    display:grid;grid-template-columns:56.25% minmax(0,1fr);
+    background:linear-gradient(160deg,#FFFFFF 0%,#F5FAFF 58%,#E8F4FF 100%);
   }
-  .varrow svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-  .vcap{
-    display:flex;align-items:flex-start;justify-content:space-between;gap:6px;
-    margin-top:9px;padding:0 2px;font-size:12.5px;font-weight:600;color:var(--ink-2);
-    line-height:1.45;letter-spacing:-0.012em;
+  .vs-media{position:relative;height:100%;min-width:0;overflow:hidden;background:#0B1220}
+  .vs-media video{display:block;width:100%;height:100%;object-fit:cover;background:#0B1220}
+  .vs-progress{position:absolute;left:0;right:0;bottom:0;height:3px;z-index:3;background:rgba(255,255,255,.24);pointer-events:none}
+  .vs-progress i{display:block;width:100%;height:100%;background:#38BDF8;transform-origin:0 50%;transform:scaleX(0);transition:transform .2s linear}
+  .vs-toggle{
+    position:absolute;right:10px;bottom:12px;z-index:4;width:36px;height:36px;border-radius:50%;padding:0;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;
+    background:rgba(8,15,30,.55);border:1px solid rgba(255,255,255,.32);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    box-shadow:0 8px 18px -10px rgba(0,10,30,.65);
+    transition:background .2s ease,transform .2s ease;
   }
-  .vcap span{min-width:0}
-  .vcap em{
-    flex:0 0 auto;font-style:normal;font-size:11.5px;font-weight:600;color:var(--sky-600);
-    background:var(--ice);border-radius:999px;padding:1px 7px;line-height:1.55;white-space:nowrap;
+  .vs-toggle:hover{background:rgba(8,15,30,.8);transform:scale(1.06)}
+  .vs-toggle:focus-visible{outline:2px solid var(--sky-300);outline-offset:2px}
+  .vs-toggle svg{width:16px;height:16px;display:block}
+  .vs-toggle .ic-pause{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+  .vs-toggle .ic-play{display:none;fill:currentColor;margin-left:2px}
+  .vs-slide.paused .vs-toggle .ic-pause{display:none}
+  .vs-slide.paused .vs-toggle .ic-play{display:block}
+  .vs-hint{
+    position:absolute;left:50%;top:50%;z-index:3;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;pointer-events:none;color:#fff;
+    background:rgba(8,15,30,.55);border:1.5px solid rgba(255,255,255,.4);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    opacity:0;transform:scale(.86);transition:opacity .22s ease,transform .28s cubic-bezier(0.22,1,0.36,1);
   }
-  .vnote{
-    display:flex;align-items:baseline;justify-content:space-between;gap:10px;
-    margin-top:14px;padding:0 4px;
-    font-size:14.5px;font-weight:700;color:var(--ink);letter-spacing:-0.015em;
+  .vs-hint svg{width:22px;height:22px;fill:currentColor;margin-left:3px}
+  .vs-slide.paused .vs-hint{opacity:1;transform:scale(1)}
+  .vs-nav{
+    position:absolute;top:50%;z-index:6;width:36px;height:36px;margin-top:-18px;border-radius:50%;padding:0;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;
+    background:rgba(8,15,30,.55);border:1px solid rgba(255,255,255,.34);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    box-shadow:0 8px 18px -10px rgba(0,10,30,.65);
+    transition:background .2s ease,transform .2s ease;
   }
-  .vnote span{font-size:12px;font-weight:500;color:var(--ink-3);letter-spacing:-0.005em;white-space:nowrap}
-  @media(max-width:899px){
-    .vbadge{font-size:11px;padding:5px 8px;gap:5px}
-    .vcap{font-size:12px}
+  .vs-nav:hover{background:rgba(8,15,30,.82);transform:scale(1.06)}
+  .vs-nav:focus-visible{outline:2px solid var(--sky-300);outline-offset:2px}
+  .vs-nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .vs-nav--prev{left:10px}
+  .vs-nav--next{right:calc(43.75% + 10px)}
+  .vs-info{
+    position:relative;display:flex;flex-direction:column;align-items:flex-start;min-width:0;height:100%;
+    padding:clamp(16px,2.2vw,26px) clamp(14px,1.8vw,22px);overflow:hidden;
+  }
+  .vs-info > *{position:relative;z-index:1}
+  .vs-info::after{
+    content:"";position:absolute;right:-20px;bottom:44px;width:150px;height:150px;z-index:0;pointer-events:none;opacity:.15;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230EA5E9' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.2c3.4 4.1 6 7.2 6 10.3a6 6 0 1 1-12 0c0-3.1 2.6-6.2 6-10.3z'/%3E%3C/svg%3E") no-repeat center/contain;
+  }
+  .vs-step{
+    display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;
+    background:var(--ice);border:1px solid var(--ice-3);
+    font-size:11px;font-weight:800;letter-spacing:.07em;line-height:1.35;color:var(--sky-600);white-space:nowrap;
+  }
+  .vs-slide[data-slide="1"] .vs-step{background:#EAF7FF;border-color:#C9E8FF;color:var(--sky-700)}
+  .vs-title{
+    margin-top:clamp(11px,1.5vw,18px);
+    font-size:clamp(1rem,1.45vw,1.3rem);font-weight:800;line-height:1.32;letter-spacing:-0.025em;color:var(--ink);
+  }
+  .vs-title i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:middle;position:relative;top:-1px}
+  .vs-title span{display:inline-block}
+  .vs-slide[data-slide="0"] .vs-title i{background:#F59E0B;box-shadow:0 0 0 4px rgba(245,158,11,.16)}
+  .vs-slide[data-slide="1"] .vs-title i{background:var(--sky-500);box-shadow:0 0 0 4px rgba(14,165,233,.16)}
+  .vs-desc{margin-top:8px;font-size:clamp(12px,1.05vw,13.5px);font-weight:500;line-height:1.62;color:var(--ink-2);letter-spacing:-0.01em}
+  .vs-count{margin-top:auto;display:flex;align-items:baseline;gap:6px;line-height:1}
+  .vs-count b{font-size:clamp(1.8rem,3vw,2.8rem);font-weight:800;letter-spacing:-0.05em;color:var(--sky-500);font-variant-numeric:tabular-nums}
+  .vs-slide[data-slide="1"] .vs-count b{color:var(--sky-600)}
+  .vs-count span{font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--ink-3);font-variant-numeric:tabular-nums}
+  .vs-meta{margin-top:auto;padding-top:12px;display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
+  .vs-dur{
+    display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;
+    background:#fff;border:1px solid var(--line);font-size:12px;font-weight:800;line-height:1.35;
+    color:var(--sky-700);letter-spacing:-0.01em;white-space:nowrap;
+    box-shadow:0 6px 14px -10px rgba(2,132,199,.5);
+  }
+  .vs-sound{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;line-height:1.35;color:var(--ink-3);letter-spacing:-0.005em}
+  .vs-sound svg{width:12px;height:12px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .vs-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .vs-tab{
+    display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;padding:10px 12px;
+    border-radius:14px;border:1px solid var(--line);background:#fff;cursor:pointer;
+    font-size:13px;font-weight:700;line-height:1.3;letter-spacing:-0.015em;color:var(--ink-2);white-space:nowrap;
+    transition:background .22s ease,color .22s ease,border-color .22s ease,box-shadow .22s ease;
+  }
+  .vs-tab b{font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--sky-600);transition:color .22s ease}
+  .vs-tab:hover{border-color:var(--sky-300);color:var(--ink)}
+  .vs-tab:focus-visible{outline:2px solid var(--sky-500);outline-offset:2px}
+  .vs-tab[aria-selected="true"]{
+    background:linear-gradient(135deg,#0EA5E9 0%,#0284C7 100%);border-color:transparent;color:#fff;
+    box-shadow:0 14px 26px -16px rgba(2,132,199,.75);
+  }
+  .vs-tab[aria-selected="true"] b{color:rgba(255,255,255,.86)}
+  @media(max-width:760px){
+    .vs-tab{font-size:12px;padding:9px 5px;gap:4px;border-radius:12px}
+    .vs-tab b{font-size:10px}
+    .vs-tabs{gap:6px;margin-top:10px}
+    .vs-info{padding:14px 12px}
+    .vs-info::after{width:104px;height:104px;right:-16px;bottom:32px}
+    .vs-count b{font-size:1.6rem}
   }
   @media(max-width:640px){
-    .vframe{border-radius:16px}
-    .varrow{display:none}
+    .vs-viewport{border-radius:18px}
+    .vs-nav{width:32px;height:32px;margin-top:-16px}
+    .vs-nav--prev{left:7px}
+    .vs-nav--next{right:calc(43.75% + 7px)}
+    .vs-toggle{width:32px;height:32px;right:7px;bottom:10px}
+    .vs-hint{width:50px;height:50px;margin:-25px 0 0 -25px}
+    .vs-hint svg{width:19px;height:19px}
   }
 
   /* ── price ──────────────────────────────── */
@@ -1059,7 +1139,7 @@
   .psteps li:hover{transform:translateY(-5px);border-color:var(--sky-200);box-shadow:0 26px 46px -30px rgba(14,165,233,.42)}
   .gbtn:hover .gframe{transform:translateY(-5px);box-shadow:0 26px 44px -26px rgba(14,165,233,.55)}
   .result-frame{transition:transform .3s cubic-bezier(0.22,1,0.36,1),border-color .25s ease,box-shadow .3s ease}
-  .result-btn:hover .result-frame,.vitem:hover .vframe{transform:translateY(-5px);box-shadow:0 26px 46px -26px rgba(14,165,233,.5)}
+  .result-btn:hover .result-frame{transform:translateY(-5px);box-shadow:0 26px 46px -26px rgba(14,165,233,.5)}
 
   /* ── reveal ─────────────────────────────── */
   @keyframes rvIn{
@@ -1079,7 +1159,7 @@
   }
   @media(prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
-    .result-frame img,.gframe img,.svc-card,.gframe,.result-frame,.rules li,.psteps li,.ba-knob{transition:none}
+    .result-frame img,.gframe img,.svc-card,.gframe,.result-frame,.rules li,.psteps li,.ba-knob,.vs-track,.vs-progress i{transition:none}
     .hero-ripple{display:none}
     .ba-knob::after{animation:none !important}
     .btn--sky::after,.btn--white::after,.calc-link::after,.mobar-call::after,.cm-btn--call::after,.trustbar::after{display:none}
@@ -1325,28 +1405,68 @@
           <figcaption>배관 내부 상태 비교 (예시 그래픽) <span>좌우로 밀어 비교</span></figcaption>
         </figure>
         <div class="result-videos">
-          <div class="vpair">
-            <figure class="vitem">
-              <div class="result-frame vframe">
-                <video controls muted loop playsinline preload="metadata" poster="assets/result-flush-rust-poster.webp" width="540" height="960" aria-label="세척 중 녹물과 찌꺼기가 투명 배출통에 차오르는 실제 현장 영상">
-                  <source src="assets/result-flush-rust.mp4" type="video/mp4">
-                </video>
-                <span class="vbadge vbadge--before"><i aria-hidden="true"></i>세척 중 · 배출</span>
+          <div class="vslider" id="vSlider" data-index="0">
+            <div class="vs-viewport" id="vsViewport">
+              <div class="vs-track" id="vsTrack">
+                <figure class="vs-slide" data-slide="0" id="vsSlide0" aria-hidden="false">
+                  <div class="vs-media">
+                    <video class="vs-video" id="vsVideo0" muted loop playsinline webkit-playsinline preload="auto" poster="assets/result-flush-rust-poster.webp" width="540" height="960" aria-label="세척 중 녹물과 찌꺼기가 투명 배출통에 차오르는 실제 현장 영상">
+                      <source src="assets/result-flush-rust.mp4" type="video/mp4">
+                    </video>
+                    <span class="vs-progress" aria-hidden="true"><i></i></span>
+                    <span class="vs-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19.5 12z"/></svg></span>
+                    <button class="vs-toggle" type="button" aria-label="영상 재생 또는 일시정지" aria-pressed="false">
+                      <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11M15 6.5v11"/></svg>
+                      <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l10.5-6.5z"/></svg>
+                    </button>
+                  </div>
+                  <figcaption class="vs-info">
+                    <span class="vs-step">STEP 01</span>
+                    <h3 class="vs-title"><i aria-hidden="true"></i>세척 중 · <span>배출</span></h3>
+                    <p class="vs-desc">녹물·찌꺼기가 배출통으로 쏟아지는 순간</p>
+                    <div class="vs-count" aria-hidden="true"><b>01</b><span>/ 02</span></div>
+                    <div class="vs-meta">
+                      <span class="vs-dur">9초</span>
+                      <span class="vs-sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4zM16 9l5 6M21 9l-5 6"/></svg>음소거 자동 재생</span>
+                    </div>
+                  </figcaption>
+                </figure>
+                <figure class="vs-slide" data-slide="1" id="vsSlide1" aria-hidden="true">
+                  <div class="vs-media">
+                    <video class="vs-video" id="vsVideo1" muted loop playsinline webkit-playsinline preload="auto" poster="assets/result-flush-clear-poster.webp" width="540" height="960" aria-label="세척 후 맑아진 물이 투명 배출통에 차오르는 실제 현장 영상">
+                      <source src="assets/result-flush-clear.mp4" type="video/mp4">
+                    </video>
+                    <span class="vs-progress" aria-hidden="true"><i></i></span>
+                    <span class="vs-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19.5 12z"/></svg></span>
+                    <button class="vs-toggle" type="button" aria-label="영상 재생 또는 일시정지" aria-pressed="false" tabindex="-1">
+                      <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11M15 6.5v11"/></svg>
+                      <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l10.5-6.5z"/></svg>
+                    </button>
+                  </div>
+                  <figcaption class="vs-info">
+                    <span class="vs-step">STEP 02</span>
+                    <h3 class="vs-title"><i aria-hidden="true"></i>세척 후 · <span>맑아진 물</span></h3>
+                    <p class="vs-desc">녹물이 빠진 맑은 물이 차오르는 모습</p>
+                    <div class="vs-count" aria-hidden="true"><b>02</b><span>/ 02</span></div>
+                    <div class="vs-meta">
+                      <span class="vs-dur">4초</span>
+                      <span class="vs-sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4zM16 9l5 6M21 9l-5 6"/></svg>음소거 자동 재생</span>
+                    </div>
+                  </figcaption>
+                </figure>
               </div>
-              <figcaption class="vcap"><span>녹물·찌꺼기가 배출통으로 쏟아지는 순간</span><em>9초</em></figcaption>
-            </figure>
-            <span class="varrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
-            <figure class="vitem">
-              <div class="result-frame vframe">
-                <video controls muted loop playsinline preload="metadata" poster="assets/result-flush-clear-poster.webp" width="540" height="960" aria-label="세척 후 맑아진 물이 투명 배출통에 차오르는 실제 현장 영상">
-                  <source src="assets/result-flush-clear.mp4" type="video/mp4">
-                </video>
-                <span class="vbadge vbadge--after"><i aria-hidden="true"></i>세척 후 · 맑아진 물</span>
-              </div>
-              <figcaption class="vcap"><span>녹물이 빠진 맑은 물이 차오르는 모습</span><em>4초</em></figcaption>
-            </figure>
+              <button class="vs-nav vs-nav--prev" id="vsPrev" type="button" aria-label="이전 영상">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>
+              </button>
+              <button class="vs-nav vs-nav--next" id="vsNext" type="button" aria-label="다음 영상">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>
+              </button>
+            </div>
+            <div class="vs-tabs" role="tablist" aria-label="세척 단계별 현장 영상">
+              <button class="vs-tab" id="vsTab0" type="button" role="tab" aria-selected="true" aria-controls="vsSlide0" data-slide="0"><b>01</b> 세척 중 · 배출</button>
+              <button class="vs-tab" id="vsTab1" type="button" role="tab" aria-selected="false" aria-controls="vsSlide1" data-slide="1"><b>02</b> 세척 후 · 맑아진 물</button>
+            </div>
           </div>
-          <p class="vnote">실제 세척 현장 영상입니다. <span>음소거 · 탭해서 재생</span></p>
         </div>
       </div>
       <ul class="result-facts" data-stagger="80">
@@ -2173,6 +2293,196 @@
     else if(e.key === 'End'){ p = 100; apply(); e.preventDefault(); }
   });
   apply();
+})();
+
+// 실제 현장 영상 슬라이드 (좌우 스와이프 · 화살표 · 탭 전환 시 즉시 자동 재생, 완전 무음)
+(function(){
+  var slider = document.getElementById('vSlider');
+  if(!slider) return;
+  var viewport = document.getElementById('vsViewport');
+  var track = document.getElementById('vsTrack');
+  var slides = [].slice.call(slider.querySelectorAll('.vs-slide'));
+  if(!viewport || !track || slides.length < 2) return;
+  var total = slides.length;
+  var videos = slides.map(function(s){ return s.querySelector('video'); });
+  var bars = slides.map(function(s){ return s.querySelector('.vs-progress i'); });
+  var tabs = [].slice.call(slider.querySelectorAll('.vs-tab'));
+  var prevBtn = document.getElementById('vsPrev');
+  var nextBtn = document.getElementById('vsNext');
+  var idx = 0, inView = false, userPaused = false, suppressClick = false;
+
+  function hardMute(v){
+    try{ v.muted = true; v.defaultMuted = true; v.volume = 0; }catch(e){}
+    v.setAttribute('muted', '');
+    v.setAttribute('playsinline', '');
+    v.setAttribute('webkit-playsinline', '');
+  }
+  function safePlay(v){
+    if(!v) return;
+    hardMute(v);
+    try{
+      var pr = v.play();
+      if(pr && typeof pr.catch === 'function'){ pr.catch(function(){}); }
+    }catch(e){}
+  }
+  function pauseAll(){
+    videos.forEach(function(v){ if(!v) return; try{ v.pause(); }catch(e){} });
+  }
+  function updateState(){
+    slider.setAttribute('data-index', String(idx));
+    tabs.forEach(function(t, i){
+      t.setAttribute('aria-selected', i === idx ? 'true' : 'false');
+    });
+    slides.forEach(function(s, i){
+      var active = i === idx;
+      s.classList.toggle('active', active);
+      s.setAttribute('aria-hidden', active ? 'false' : 'true');
+      var tb = s.querySelector('.vs-toggle');
+      if(tb) tb.tabIndex = active ? 0 : -1;
+    });
+  }
+
+  videos.forEach(function(v, i){
+    if(!v) return;
+    hardMute(v);
+    v.addEventListener('volumechange', function(){ if(!v.muted || v.volume !== 0) hardMute(v); });
+    v.addEventListener('play', function(){
+      hardMute(v);
+      slides[i].classList.remove('paused');
+      var tb = slides[i].querySelector('.vs-toggle');
+      if(tb) tb.setAttribute('aria-pressed', 'true');
+    });
+    v.addEventListener('pause', function(){
+      slides[i].classList.add('paused');
+      var tb = slides[i].querySelector('.vs-toggle');
+      if(tb) tb.setAttribute('aria-pressed', 'false');
+    });
+    v.addEventListener('timeupdate', function(){
+      var bar = bars[i];
+      if(!bar) return;
+      var d = v.duration;
+      var p = (d && isFinite(d)) ? Math.min(1, Math.max(0, v.currentTime / d)) : 0;
+      bar.style.transform = 'scaleX(' + p.toFixed(3) + ')';
+    });
+  });
+
+  function go(n){
+    n = ((n % total) + total) % total;
+    idx = n;
+    track.style.transform = 'translateX(' + (-idx * 100) + '%)';
+    updateState();
+    videos.forEach(function(v, i){
+      if(!v || i === idx) return;
+      try{ v.pause(); }catch(e){}
+      try{ v.currentTime = 0; }catch(e){}
+      if(bars[i]) bars[i].style.transform = 'scaleX(0)';
+    });
+    var cur = videos[idx];
+    if(cur){
+      userPaused = false;
+      try{ cur.currentTime = 0; }catch(e){}
+      safePlay(cur);
+    }
+  }
+
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        inView = e.isIntersecting;
+        if(inView){
+          if(!document.hidden && !userPaused) safePlay(videos[idx]);
+        } else {
+          pauseAll();
+        }
+      });
+    }, {threshold: 0.3});
+    io.observe(viewport);
+  } else {
+    inView = true;
+    safePlay(videos[idx]);
+  }
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden){ pauseAll(); }
+    else if(inView && !userPaused){ safePlay(videos[idx]); }
+  });
+
+  function toggleAt(i){
+    var v = videos[i];
+    if(!v) return;
+    if(i !== idx){ go(i); return; }
+    if(v.paused){ userPaused = false; safePlay(v); }
+    else { userPaused = true; try{ v.pause(); }catch(e){} }
+  }
+  slides.forEach(function(s, i){
+    var media = s.querySelector('.vs-media');
+    var btn = s.querySelector('.vs-toggle');
+    if(btn) btn.addEventListener('click', function(e){ e.stopPropagation(); toggleAt(i); });
+    if(media) media.addEventListener('click', function(e){
+      if(e.target && e.target.closest && e.target.closest('button')) return;
+      if(suppressClick) return;
+      toggleAt(i);
+    });
+  });
+
+  if(prevBtn) prevBtn.addEventListener('click', function(){ go(idx - 1); });
+  if(nextBtn) nextBtn.addEventListener('click', function(){ go(idx + 1); });
+  tabs.forEach(function(t, i){
+    t.addEventListener('click', function(){ go(i); });
+    t.addEventListener('keydown', function(e){
+      if(e.key === 'ArrowRight'){ e.preventDefault(); go(idx + 1); tabs[idx].focus(); }
+      else if(e.key === 'ArrowLeft'){ e.preventDefault(); go(idx - 1); tabs[idx].focus(); }
+    });
+  });
+
+  var dragOn = false, dragAxis = null, startX = 0, startY = 0, lastDx = 0, pid = null, vw = 0;
+  function onDown(e){
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    if(e.target && e.target.closest && e.target.closest('button')) return;
+    dragOn = true; dragAxis = null; lastDx = 0;
+    startX = e.clientX; startY = e.clientY; pid = e.pointerId;
+    vw = viewport.getBoundingClientRect().width || 1;
+  }
+  function onMove(e){
+    if(!dragOn || e.pointerId !== pid) return;
+    var mx = e.clientX - startX, my = e.clientY - startY;
+    if(!dragAxis){
+      if(Math.abs(mx) < 8 && Math.abs(my) < 8) return;
+      dragAxis = Math.abs(mx) > Math.abs(my) ? 'x' : 'y';
+      if(dragAxis === 'x'){
+        viewport.classList.add('dragging');
+        try{ viewport.setPointerCapture(e.pointerId); }catch(err){}
+      }
+    }
+    if(dragAxis !== 'x') return;
+    lastDx = mx;
+    if((idx === 0 && mx > 0) || (idx === total - 1 && mx < 0)) lastDx = mx * 0.35;
+    track.style.transform = 'translateX(' + (-idx * 100) + '%) translateX(' + lastDx + 'px)';
+    if(e.cancelable) e.preventDefault();
+  }
+  function onUp(e){
+    if(!dragOn) return;
+    if(e && e.pointerId !== undefined && pid !== null && e.pointerId !== pid) return;
+    dragOn = false;
+    viewport.classList.remove('dragging');
+    if(dragAxis === 'x'){
+      var th = Math.max(42, vw * 0.16);
+      if(lastDx <= -th && idx < total - 1){ go(idx + 1); }
+      else if(lastDx >= th && idx > 0){ go(idx - 1); }
+      else { track.style.transform = 'translateX(' + (-idx * 100) + '%)'; }
+      suppressClick = true;
+      window.setTimeout(function(){ suppressClick = false; }, 120);
+    }
+    dragAxis = null; pid = null; lastDx = 0;
+  }
+  viewport.addEventListener('pointerdown', onDown);
+  viewport.addEventListener('pointermove', onMove);
+  viewport.addEventListener('pointerup', onUp);
+  viewport.addEventListener('pointercancel', onUp);
+  window.addEventListener('pointerup', onUp);
+
+  slides.forEach(function(s){ s.classList.add('paused'); });
+  updateState();
+  track.style.transform = 'translateX(0%)';
 })();
 
 (function(){
