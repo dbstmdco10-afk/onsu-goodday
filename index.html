@@ -1412,7 +1412,7 @@
                 <div class="vs-track" id="vsTrack">
                   <figure class="vs-slide paused active" data-slide="0" id="vsSlide0">
                     <div class="vs-media">
-                      <video class="vs-video" id="vsVideo0" controls muted loop playsinline webkit-playsinline preload="metadata" poster="assets/result-flush-rust-poster.webp" width="540" height="960" controlslist="nodownload" aria-label="세척 중 녹물과 찌꺼기가 투명 배출통에 차오르는 실제 현장 영상">
+                      <video class="vs-video" id="vsVideo0" controls muted playsinline webkit-playsinline preload="metadata" poster="assets/result-flush-rust-poster.webp" width="540" height="960" controlslist="nodownload" aria-label="세척 중 녹물과 찌꺼기가 투명 배출통에 차오르는 실제 현장 영상">
                         <source src="assets/result-flush-rust.mp4" type="video/mp4">
                       </video>
                       <img class="vs-fallback" src="assets/result-flush-rust-poster.webp" alt="세척 중 녹물과 찌꺼기가 투명 배출통에 차오르는 실제 현장 사진" width="540" height="960" loading="lazy" decoding="async">
@@ -1426,14 +1426,14 @@
                       <p class="vs-desc">녹물·찌꺼기가 배출통으로 쏟아지는 순간</p>
                       <div class="vs-count" aria-hidden="true"><b>01</b><span>/ 02</span></div>
                       <div class="vs-meta">
-                        <span class="vs-dur">9초</span>
+                        <span class="vs-dur">4초</span>
                         <span class="vs-sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4zM16 9l5 6M21 9l-5 6"/></svg>음소거 자동 재생</span>
                       </div>
                     </figcaption>
                   </figure>
                   <figure class="vs-slide paused" data-slide="1" id="vsSlide1">
                     <div class="vs-media">
-                      <video class="vs-video" id="vsVideo1" controls muted loop playsinline webkit-playsinline preload="metadata" poster="assets/result-flush-clear-poster.webp" width="540" height="960" controlslist="nodownload" aria-label="세척 후 맑아진 물이 투명 배출통에 차오르는 실제 현장 영상">
+                      <video class="vs-video" id="vsVideo1" controls muted playsinline webkit-playsinline preload="metadata" poster="assets/result-flush-clear-poster.webp" width="540" height="960" controlslist="nodownload" aria-label="세척 후 맑아진 물이 투명 배출통에 차오르는 실제 현장 영상">
                         <source src="assets/result-flush-clear.mp4" type="video/mp4">
                       </video>
                       <img class="vs-fallback" src="assets/result-flush-clear-poster.webp" alt="세척 후 맑아진 물이 투명 배출통에 차오르는 실제 현장 사진" width="540" height="960" loading="lazy" decoding="async">
@@ -2298,7 +2298,7 @@
   apply();
 })();
 
-// 실제 현장 영상 슬라이드 (네이티브 scroll-snap 스와이프 · 화살표 · 도트 · 탭, 진입 시 무음 자동 재생)
+// 실제 현장 영상 슬라이드 (네이티브 scroll-snap 스와이프 · 화살표 · 도트 · 탭, 진입 시 무음 자동 재생, 영상이 끝나면 다음 슬라이드로 자동 전환)
 (function(){
   var slider = document.getElementById('vSlider');
   if(!slider) return;
@@ -2357,6 +2357,12 @@
       if(idx !== i) return;
       slides[i].classList.add('paused');
       if(inView && !document.hidden) userPaused = true;
+    });
+    // 영상이 끝나면(01 4초 → 02 4.4초 → 01 …) 옆 슬라이드로 부드럽게 자동 전환한다
+    v.addEventListener('ended', function(){
+      if(idx !== i || !inView || document.hidden || isNoVideo(i)) return;
+      userPaused = false;
+      go(i + 1);
     });
   });
   // mp4를 불러오지 못한 화면(예: mp4 파일이 실리지 않는 Pickle 미니앱)은 포스터 사진 슬라이드로 조용히 바꾼다
