@@ -1413,7 +1413,7 @@
                   <figure class="vs-slide paused active" data-slide="0" id="vsSlide0">
                     <div class="vs-media">
                       <video class="vs-video" id="vsVideo0" controls muted playsinline webkit-playsinline preload="metadata" poster="assets/result-flush-rust-poster.webp" width="540" height="960" controlslist="nodownload" aria-label="세척 중 녹물과 찌꺼기가 투명 배출통에 차오르는 실제 현장 영상">
-                        <source src="assets/result-flush-rust.mp4" type="video/mp4">
+                        <source src="assets/result-flush-rust.mp4?v=2" type="video/mp4">
                       </video>
                       <img class="vs-fallback" src="assets/result-flush-rust-poster.webp" alt="세척 중 녹물과 찌꺼기가 투명 배출통에 차오르는 실제 현장 사진" width="540" height="960" loading="lazy" decoding="async">
                       <button class="vs-play" type="button" aria-label="세척 중 배출 영상 재생">
@@ -1434,7 +1434,7 @@
                   <figure class="vs-slide paused" data-slide="1" id="vsSlide1">
                     <div class="vs-media">
                       <video class="vs-video" id="vsVideo1" controls muted playsinline webkit-playsinline preload="metadata" poster="assets/result-flush-clear-poster.webp" width="540" height="960" controlslist="nodownload" aria-label="세척 후 맑아진 물이 투명 배출통에 차오르는 실제 현장 영상">
-                        <source src="assets/result-flush-clear.mp4" type="video/mp4">
+                        <source src="assets/result-flush-clear.mp4?v=2" type="video/mp4">
                       </video>
                       <img class="vs-fallback" src="assets/result-flush-clear-poster.webp" alt="세척 후 맑아진 물이 투명 배출통에 차오르는 실제 현장 사진" width="540" height="960" loading="lazy" decoding="async">
                       <button class="vs-play" type="button" aria-label="세척 후 맑아진 물 영상 재생" tabindex="-1">
@@ -2314,20 +2314,28 @@
   var nextBtn = document.getElementById('vsNext');
   var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var idx = 0, inView = false, userPaused = false, settleTimer = null;
+  var endGuard = [], lastTick = [];
+  var animId = null, animating = false, snapTimer = null, safetyTimer = null;
 
+  // iOS Safari·카톡 인앱에서도 자동 재생(무음)이 거부되지 않도록 속성과 JS 프로퍼티를 모두 강제한다
   function hardMute(v){
     try{ v.muted = true; v.defaultMuted = true; v.volume = 0; }catch(e){}
+    try{ v.playsInline = true; }catch(e){}
     v.setAttribute('muted', '');
+    v.setAttribute('defaultmuted', '');
     v.setAttribute('playsinline', '');
     v.setAttribute('webkit-playsinline', '');
   }
-  function safePlay(v){
+  function safePlay(v, i){
     if(!v) return;
     hardMute(v);
+    function showPlay(){
+      if(typeof i === 'number' && videos[i] === v && v.paused) slides[i].classList.add('paused');
+    }
     try{
       var pr = v.play();
-      if(pr && typeof pr.catch === 'function'){ pr.catch(function(){}); }
-    }catch(e){}
+      if(pr && typeof pr.then === 'function'){ pr.then(function(){}, showPlay); }
+    }catch(e){ showPlay(); }
   }
   function pauseAll(){
     videos.forEach(function(v){ if(!v) return; try{ v.pause(); }catch(e){} });
@@ -2340,30 +2348,64 @@
     var v = videos[i];
     if(v){ try{ v.removeAttribute('controls'); v.pause(); }catch(e){} }
   }
+  // 화면에 실제로 보이는 비율(IO가 놓친 경우를 대비한 직접 측정)
+  function visibleRatio(){
+    var r = viewport.getBoundingClientRect();
+    var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    if(r.height <= 0 || vh <= 0) return 0;
+    var shown = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+    if(shown <= 0) return 0;
+    return shown / r.height;
+  }
+
+  // 영상이 끝나면(01 4초 → 02 4.4초 → 01 …) 옆 슬라이드로 자동 전환한다.
+  // ended가 iOS에서 늦거나 누락돼도 timeupdate 폴백이 잡도록 슬라이드당 1회만 넘긴다.
+  function recentlyPlaying(i){
+    var v = videos[i];
+    if(inView) return true;
+    if(v && (v.ended || !v.paused)) return true;
+    return (Date.now() - (lastTick[i] || 0)) < 1200;
+  }
+  function maybeAdvance(i){
+    var v = videos[i];
+    if(!v || idx !== i || isNoVideo(i) || document.hidden) return;
+    if(endGuard[i]) return;
+    if(!recentlyPlaying(i)) return;
+    endGuard[i] = true;
+    userPaused = false;
+    go(i + 1);
+  }
 
   videos.forEach(function(v, i){
     if(!v) return;
+    endGuard[i] = false; lastTick[i] = 0;
     hardMute(v);
     var src = v.querySelector('source');
     if(src) src.addEventListener('error', function(){ markNoVideo(i); });
     v.addEventListener('error', function(){ markNoVideo(i); });
-    v.addEventListener('volumechange', function(){ if(!v.muted || v.volume !== 0) hardMute(v); });
+    v.addEventListener('volumechange', function(){ if(!v.muted) hardMute(v); });
     v.addEventListener('play', function(){
       hardMute(v);
+      lastTick[i] = Date.now();
       userPaused = false;
       if(idx === i) slides[i].classList.remove('paused');
     });
     v.addEventListener('pause', function(){
       if(idx !== i) return;
+      if(v.ended || v.currentTime >= v.duration - 0.12){ maybeAdvance(i); return; }
       slides[i].classList.add('paused');
       if(inView && !document.hidden) userPaused = true;
     });
-    // 영상이 끝나면(01 4초 → 02 4.4초 → 01 …) 옆 슬라이드로 부드럽게 자동 전환한다
     v.addEventListener('ended', function(){
-      if(idx !== i || !inView || document.hidden || isNoVideo(i)) return;
-      userPaused = false;
-      go(i + 1);
+      lastTick[i] = Date.now();
+      maybeAdvance(i);
     });
+    v.addEventListener('timeupdate', function(){
+      lastTick[i] = Date.now();
+      if(v.duration > 0 && isFinite(v.duration) && v.currentTime >= v.duration - 0.12){ maybeAdvance(i); }
+    });
+    v.addEventListener('loadedmetadata', function(){ endGuard[i] = false; });
+    v.addEventListener('seeking', function(){ if(v.currentTime < 0.25) endGuard[i] = false; });
   });
   // mp4를 불러오지 못한 화면(예: mp4 파일이 실리지 않는 Pickle 미니앱)은 포스터 사진 슬라이드로 조용히 바꾼다
   window.setTimeout(function(){
@@ -2374,14 +2416,60 @@
   }, 1500);
 
   function slideW(){ return viewport.clientWidth || 1; }
-  function scrollToIndex(n, animate){
-    var left = n * slideW();
-    var smooth = animate !== false && !reduceMotion;
+  function clampLeft(left){
+    var max = Math.max(0, (total - 1) * slideW());
+    return Math.max(0, Math.min(max, left));
+  }
+  function setSnap(on){
     try{
-      if(smooth && viewport.scrollTo) viewport.scrollTo({left: left, top: 0, behavior: 'smooth'});
-      else if(viewport.scrollTo) viewport.scrollTo(left, 0);
-      else viewport.scrollLeft = left;
-    }catch(e){ viewport.scrollLeft = left; }
+      viewport.style.scrollSnapType = on ? '' : 'none';
+      viewport.style.webkitScrollSnapType = on ? '' : 'none';
+    }catch(e){}
+  }
+  function setScroll(left){
+    try{ viewport.scrollLeft = left; }catch(e){}
+  }
+  function stopAnim(){
+    if(animId){ try{ window.cancelAnimationFrame(animId); }catch(e){} animId = null; }
+    if(snapTimer){ clearTimeout(snapTimer); snapTimer = null; }
+    if(safetyTimer){ clearTimeout(safetyTimer); safetyTimer = null; }
+    animating = false;
+  }
+  // iOS Safari·카톡 인앱은 scroll-snap-type:x mandatory 상태에서 scrollTo({behavior:'smooth'})가
+  // 먹히지 않거나 튕겨 돌아오는 버그가 있다 → 전환 중에는 snap을 잠시 끄고 scrollLeft를 직접 보간(ease-out 380ms)
+  function animateScrollTo(target){
+    var start = viewport.scrollLeft;
+    var dur = reduceMotion ? 0 : 380;
+    if(dur <= 0 || Math.abs(target - start) < 1){ setSnap(true); setScroll(target); return; }
+    animating = true;
+    setSnap(false);
+    try{ void viewport.offsetWidth; }catch(e){}
+    var nowFn = (window.performance && window.performance.now) ? function(){ return window.performance.now(); } : function(){ return Date.now(); };
+    var t0 = nowFn();
+    function finish(){
+      if(animId){ try{ window.cancelAnimationFrame(animId); }catch(e){} animId = null; }
+      if(safetyTimer){ clearTimeout(safetyTimer); safetyTimer = null; }
+      setScroll(target);
+      animating = false;
+      // snap을 곧바로 되돌리면 iOS가 재스냅을 시도하며 튈 수 있어 잠깐 뒤에 복원
+      snapTimer = setTimeout(function(){ snapTimer = null; setSnap(true); }, 80);
+    }
+    function step(){
+      var t = Math.min(1, (nowFn() - t0) / dur);
+      var e = 1 - Math.pow(1 - t, 3);
+      setScroll(start + (target - start) * e);
+      if(t < 1){ animId = window.requestAnimationFrame(step); return; }
+      finish();
+    }
+    animId = window.requestAnimationFrame(step);
+    // rAF가 멈추거나 백그라운드로 가도 최종 위치는 보장
+    safetyTimer = setTimeout(function(){ safetyTimer = null; if(animating) finish(); }, dur + 400);
+  }
+  function scrollToIndex(n, animate){
+    var target = clampLeft(n * slideW());
+    stopAnim();
+    if(animate === false){ setSnap(true); setScroll(target); return; }
+    animateScrollTo(target);
   }
   function updateState(){
     slider.setAttribute('data-index', String(idx));
@@ -2406,10 +2494,11 @@
     });
     var cur = videos[idx];
     if(cur && !isNoVideo(idx)){
-      if(restart !== false) userPaused = false;
+      if(restart !== false){ userPaused = false; endGuard[idx] = false; }
       if(inView && !userPaused && !document.hidden){
         try{ cur.currentTime = 0; }catch(e){}
-        safePlay(cur);
+        endGuard[idx] = false;
+        safePlay(cur, idx);
       } else {
         slides[idx].classList.add('paused');
       }
@@ -2428,10 +2517,12 @@
     if(n !== idx) activate(n, true);
   }
   viewport.addEventListener('scroll', function(){
+    if(animating) return; // 프로그램 전환 중의 스크롤 이벤트로 상태를 되돌리지 않는다
     clearTimeout(settleTimer);
-    settleTimer = setTimeout(settleFromScroll, 90);
+    settleTimer = setTimeout(settleFromScroll, 110);
   }, {passive: true});
   window.addEventListener('resize', function(){
+    if(animating) return;
     try{ viewport.scrollLeft = idx * slideW(); }catch(e){}
   });
 
@@ -2440,7 +2531,7 @@
     if(!v) return;
     if(i !== idx){ go(i); return; }
     if(isNoVideo(i)) return;
-    if(v.paused){ userPaused = false; safePlay(v); }
+    if(v.paused){ userPaused = false; endGuard[i] = false; safePlay(v, i); }
     else { userPaused = true; try{ v.pause(); }catch(e){} }
   }
   playBtns.forEach(function(b, i){
@@ -2465,22 +2556,23 @@
   if('IntersectionObserver' in window){
     var io = new IntersectionObserver(function(entries){
       entries.forEach(function(e){
-        inView = e.isIntersecting;
+        // 임계값 미달로 false가 와도 실제로 화면에 보이면(10% 이상) 화면 안으로 본다
+        inView = e.isIntersecting || visibleRatio() >= 0.1;
         if(inView){
-          if(!document.hidden && !userPaused && !isNoVideo(idx)) safePlay(videos[idx]);
+          if(!document.hidden && !userPaused && !isNoVideo(idx)) safePlay(videos[idx], idx);
         } else {
           pauseAll();
         }
       });
-    }, {threshold: 0.35});
+    }, {threshold: 0.1});
     io.observe(viewport);
   } else {
     inView = true;
-    if(!isNoVideo(idx)) safePlay(videos[idx]);
+    if(!isNoVideo(idx)) safePlay(videos[idx], idx);
   }
   document.addEventListener('visibilitychange', function(){
     if(document.hidden){ pauseAll(); }
-    else if(inView && !userPaused && !isNoVideo(idx)){ safePlay(videos[idx]); }
+    else if((inView || visibleRatio() >= 0.1) && !userPaused && !isNoVideo(idx)){ safePlay(videos[idx], idx); }
   });
 
   updateState();
