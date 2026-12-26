@@ -1143,7 +1143,7 @@
     .page-hero h1{font-size:clamp(1.8rem,8vw,2.4rem);line-height:1.2}
     .ph-lead{margin-top:13px;font-size:15px;line-height:1.76}
     .ph-actions{margin-top:20px;gap:10px}
-    .ph-actions .btn{height:50px;padding:0 18px;font-size:14.5px;flex:1 1 0;min-width:0}
+    .ph-actions .btn{height:50px;padding:0 16px;font-size:14.5px;flex:1 1 0;min-width:0}
     .ph-chips{margin-top:16px}
     .ph-chip{font-size:12px;padding:6px 11px}
     .ph-frame{border-radius:20px}
